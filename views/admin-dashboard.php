@@ -45,7 +45,7 @@
                     class="analytics-chart"
                     src="index.php?page=admin-analytics-chart"
                     alt="Gráficas de reservas mensuales por estado, reservas por categoría y calificación promedio por categoría">
-                <figcaption class="muted-text">El estado mostrado es el actual; el sistema no conserva el historial de sus cambios. Las calificaciones incluyen su tamaño de muestra.</figcaption>
+                <figcaption class="muted-text">Las reservas se agrupan por fecha de creación y estado actual; el sistema no conserva el historial de cambios. Las calificaciones incluyen el número de evaluaciones.</figcaption>
             </figure>
             <p class="muted-text">Si no se muestra el gráfico, revisa que el servicio de análisis esté disponible. Las exportaciones CSV siguen disponibles.</p>
             <div class="inline-form analytics-exports">
