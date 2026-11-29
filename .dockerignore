@@ -2,3 +2,10 @@
 .git
 *.log
 vendor
+docs
+database/fixtures
+tests/fixtures
+scripts/*.ps1
+scripts/*.sh
+.github
+README.md
