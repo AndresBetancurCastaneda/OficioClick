@@ -65,4 +65,4 @@ Para una sesión con participantes reales, crea cuentas temporales por separado,
 - Al menos 80% de participantes completa una reserva en menos de 3 minutos.
 - No quedan defectos Bloqueantes o Críticos abiertos.
 - Las acciones permitidas por rol se validan también en el servidor.
-- La disponibilidad durante 30 días y la compatibilidad entre navegadores requieren mediciones y evidencias propias; este guion no las sustituye.
+- La disponibilidad operativa y la compatibilidad entre navegadores se verifican por separado, conforme al alcance aprobado; este guion no sustituye esas evidencias.

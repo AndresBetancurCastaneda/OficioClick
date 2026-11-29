@@ -119,7 +119,7 @@ python scripts\load_check.py http://localhost:8080
 powershell -File scripts\load_check.ps1 -BaseUrl http://localhost:8080 -RequestCount 200
 ```
 
-Estas pruebas son una comprobación local breve, no certifican 50 usuarios concurrentes sostenidos ni disponibilidad durante 30 días.
+Estas pruebas son una comprobación local breve; no certifican rendimiento sostenido con 50 usuarios ni disponibilidad operativa en un entorno público.
 
 ## Datos sintéticos
 
@@ -135,12 +135,12 @@ Los datos de demostración usan correos reservados `.test` y documentos `SIM-` p
 
 ## Documentación
 
-- [Manual de usuario v1.3 (borrador para aprobación)](docs/manuales/Manual_de_Usuario_OficioClick_ADSO_v1.3.docx)
+- Los manuales de usuario y operación en Word se entregan por separado y no se versionan en este repositorio.
 - [Guía de despliegue y operación](docs/DEPLOYMENT.md)
 - [Guion de UAT](docs/qa/UAT-GUION.md)
 - Diagramas de arquitectura y datos: `docs/arquitectura/diagramas/`
 
-El manual de usuario está en revisión; la aprobación institucional debe registrarse por las personas responsables. El guion UAT define preparación, cuentas de ensayo y evidencia, pero no hay resultados de participantes adjuntos. Los documentos fuente mantienen diferencias sobre si el registro exige ciudad y si debe iniciar sesión automáticamente; la implementación actual exige ciudad e inicia sesión después del registro. La recuperación de contraseña aún no está implementada.
+La aprobación institucional de los manuales debe registrarse por las personas responsables. El guion UAT define preparación, cuentas de ensayo y evidencia, pero no hay resultados de participantes adjuntos. Los documentos fuente mantienen diferencias sobre si el registro exige ciudad y si debe iniciar sesión automáticamente; la implementación actual exige ciudad e inicia sesión después del registro. La recuperación de contraseña aún no está implementada.
 
 ## Estructura
 
@@ -153,8 +153,8 @@ El manual de usuario está en revisión; la aprobación institucional debe regis
 | `tests/` | Pruebas de requisitos, helpers y flujos prioritarios |
 | `tests/fixtures/` | Datos de QA sintéticos |
 | `scripts/` | Validación de carga y respaldo/restauración |
-| `docs/` | Manuales, guion UAT y diagramas |
+| `docs/` | Guía de despliegue, guion UAT y diagramas |
 
 ## Evidencia pendiente
 
-El código y CI no sustituyen evidencias de disponibilidad durante 30 días, sesiones de usabilidad con participantes, evaluación con NVDA, compatibilidad entre navegadores ni aprobación formal Go/No-Go. Tampoco se debe desplegar públicamente hasta configurar HTTPS, secretos únicos, un administrador inicial, monitoreo y respaldos externos. Registra esas validaciones por separado antes de declarar los objetivos cumplidos.
+El código y CI no sustituyen evidencias de sesiones de usabilidad con participantes, evaluación con NVDA, compatibilidad entre navegadores ni aprobación formal Go/No-Go. Tampoco acreditan la disponibilidad operativa del entorno público. Antes de abrirlo, configura HTTPS, secretos únicos, un administrador inicial, monitoreo y respaldos externos; registra esas validaciones por separado.
