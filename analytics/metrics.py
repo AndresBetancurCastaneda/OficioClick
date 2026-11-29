@@ -117,7 +117,7 @@ def create_analytics_chart(payload: dict[str, Any]) -> bytes:
     ratings = category_rating_summary(payload.get("category_ratings"))
 
     sns.set_theme(style="whitegrid")
-    figure = plt.figure(figsize=(13, 9), layout="constrained")
+    figure = plt.figure(figsize=(13, 9.5), layout="constrained")
     grid = figure.add_gridspec(2, 2, height_ratios=(1.1, 1))
     monthly_axis = figure.add_subplot(grid[0, :])
     demand_axis = figure.add_subplot(grid[1, 0])
@@ -158,7 +158,7 @@ def create_analytics_chart(payload: dict[str, Any]) -> bytes:
         )
         demand_axis.set_title("Demanda registrada por categoría")
         demand_axis.set_xlabel("Número de reservas")
-        demand_axis.set_ylabel("Categoría (servicios activos y disponibles)")
+        demand_axis.set_ylabel("Categoría")
 
     if ratings.empty:
         rating_axis.text(0.5, 0.5, "Sin calificaciones registradas", ha="center", va="center")
@@ -184,13 +184,6 @@ def create_analytics_chart(payload: dict[str, Any]) -> bytes:
                 fontsize=9,
             )
 
-    figure.text(
-        0.01,
-        0.005,
-        "El mes usa la fecha de creación y muestra el estado actual; no existe historial de transiciones.",
-        fontsize=9,
-        color="#52657d",
-    )
     output = BytesIO()
     figure.savefig(output, format="png", dpi=150, bbox_inches="tight")
     plt.close(figure)

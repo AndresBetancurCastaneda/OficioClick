@@ -756,10 +756,10 @@ th {
 
 .dashboard-section { padding-top: 3rem; }
 .dashboard-shell { display: grid; gap: 22px; }
-.analytics-figure { margin: 18px 0; }
+.analytics-figure { margin: 22px 0; }
 .analytics-chart { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--white); }
-.analytics-figure figcaption { margin-top: 10px; }
-.analytics-exports { margin-top: 12px; }
+.analytics-figure figcaption { margin-top: 12px; line-height: 1.5; }
+.analytics-exports { margin-top: 16px; }
 .dashboard-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .dashboard-heading h1 { margin: 7px 0 5px; font-size: clamp(29px,4vw,38px); }
 .dashboard-heading p, .panel-heading p { margin: 0; color: #52657d; }
