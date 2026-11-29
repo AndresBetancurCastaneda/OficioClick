@@ -33,6 +33,9 @@ jobs:
       - name: Build containers
         run: docker compose build
 
+      - name: Python analytics unit tests
+        run: docker compose run --rm --no-deps analytics python -m unittest discover -s /app/tests -v
+
       - name: Validate Nginx deployment configuration
         run: |
           cert_dir="${RUNNER_TEMP}/oficioclick-nginx-certs"
@@ -92,6 +95,9 @@ jobs:
       - name: Requirements smoke
         run: docker compose exec -T web php /var/www/html/tests/requirements_smoke.php
 
+      - name: Admin analytics integration smoke
+        run: docker compose exec -T web php /var/www/html/tests/analytics_service_smoke.php
+
       - name: Security helper smoke
         run: docker compose exec -T web php /var/www/html/tests/security_helpers_smoke.php
 
@@ -119,6 +125,9 @@ jobs:
           curl --fail http://localhost:8080/index.php?page=login
           curl --fail http://localhost:8080/index.php?page=register
           curl --fail http://localhost:8080/index.php?page=catalog
+          docker compose exec -T analytics python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' 'http://localhost:8080/index.php?page=admin-analytics-chart')" = "302"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' 'http://localhost:8080/index.php?page=admin-export&dataset=analytics-category-ratings')" = "302"
 
       - name: Stop containers
         if: always()

@@ -50,7 +50,9 @@ Para una sesión con participantes reales, crea cuentas temporales por separado,
 9. Actualización del perfil propio por Cliente y Trabajador; comprobar correo y documento duplicados.
 10. Creación administrativa de una cuenta Cliente/Trabajador y verificación de la entrada de auditoría.
 11. Gestión administrativa de rol/estado, filtros de reservas y exportación de reporte CSV.
-12. Uso móvil y navegación por teclado, incluido el menú y la visualización completa de los filtros.
+12. Como Administrador, consulta las gráficas de reservas, demanda y calificaciones; descarga sus CSV analíticos y confirma que no incluyen datos personales.
+13. Como Cliente y Trabajador, intenta abrir directamente las rutas de gráficas y exportaciones administrativas; confirma que el acceso se deniega o se redirige fuera de la vista administrativa.
+14. Uso móvil y navegación por teclado, incluido el menú y la visualización completa de los filtros.
 
 ## Evidencia mínima
 
@@ -65,4 +67,5 @@ Para una sesión con participantes reales, crea cuentas temporales por separado,
 - Al menos 80% de participantes completa una reserva en menos de 3 minutos.
 - No quedan defectos Bloqueantes o Críticos abiertos.
 - Las acciones permitidas por rol se validan también en el servidor.
+- Las gráficas y exportaciones administrativas solo son accesibles para el rol Administrador.
 - La disponibilidad operativa y la compatibilidad entre navegadores se verifican por separado, conforme al alcance aprobado; este guion no sustituye esas evidencias.

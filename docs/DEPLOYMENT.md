@@ -2,7 +2,7 @@
 
 ## Alcance y estado
 
-Compose prepara los contenedores de la aplicación y MySQL. La configuración de este repositorio no instala un certificado TLS ni elige un proveedor, dominio, política de copias externas o monitor. No declares producción lista hasta completar esta guía con esos datos y ejecutar las verificaciones.
+Compose prepara los contenedores de la aplicación, el servicio interno de gráficos Python y MySQL. El servicio `analytics` no publica puertos al host ni se conecta a MySQL; recibe agregados no identificables desde rutas PHP protegidas para administradores. La configuración de este repositorio no instala un certificado TLS ni elige un proveedor, dominio, política de copias externas o monitor. No declares producción lista hasta completar esta guía con esos datos y ejecutar las verificaciones.
 
 La aplicación se publica en HTTP dentro de Docker, enlazada por defecto a `127.0.0.1`. Termina TLS en un proxy inverso del mismo host y no publiques el puerto de MySQL. El proxy debe redirigir HTTP a HTTPS y enviar el tráfico al puerto local configurado para `APP_PORT`.
 
@@ -32,10 +32,10 @@ La aplicación se publica en HTTP dentro de Docker, enlazada por defecto a `127.
    ```bash
    docker compose up --build -d
    docker compose ps
-   docker compose logs --tail=100 web db
+   docker compose logs --tail=100 web analytics db
    ```
 
-   El servicio `db` no publica un puerto al host. El puerto del servicio web queda enlazado a loopback para que el proxy local pueda conectarse.
+   Los servicios `db` y `analytics` no publican puertos al host. El puerto del servicio web queda enlazado a loopback para que el proxy local pueda conectarse.
 
 7. Obtén primero un certificado TLS válido y configura Nginx a partir de [`deploy/nginx/oficioclick.conf.example`](../deploy/nginx/oficioclick.conf.example): reemplaza `oficioclick.example` por el dominio real y las rutas del certificado; valida con `nginx -t` antes de recargar el servicio. El ejemplo limita todas las solicitudes POST a 5 por minuto por IP, con una ráfaga de 5; esto incluye el login porque el formulario envía `action=login` en el cuerpo. Ajusta la política según el tráfico real. Si hay un CDN/proxy delante, configura IP real solo para rangos de confianza.
 

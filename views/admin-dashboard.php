@@ -38,6 +38,24 @@
         </div>
 
         <div class="panel-card">
+            <h2>Análisis de datos</h2>
+            <p>Indicadores agregados de reservas, demanda por categoría y calificaciones. El gráfico solo está disponible para administradores.</p>
+            <figure class="analytics-figure">
+                <img
+                    class="analytics-chart"
+                    src="index.php?page=admin-analytics-chart"
+                    alt="Gráficas de reservas mensuales por estado, reservas por categoría y calificación promedio por categoría">
+                <figcaption class="muted-text">El estado mostrado es el actual; el sistema no conserva el historial de sus cambios. Las calificaciones incluyen su tamaño de muestra.</figcaption>
+            </figure>
+            <p class="muted-text">Si no se muestra el gráfico, revisa que el servicio de análisis esté disponible. Las exportaciones CSV siguen disponibles.</p>
+            <div class="inline-form analytics-exports">
+                <a class="btn btn-secondary" href="index.php?page=admin-export&amp;dataset=analytics-reservations-monthly">CSV: reservas por mes</a>
+                <a class="btn btn-secondary" href="index.php?page=admin-export&amp;dataset=analytics-category-demand">CSV: demanda por categoría</a>
+                <a class="btn btn-secondary" href="index.php?page=admin-export&amp;dataset=analytics-category-ratings">CSV: calificaciones por categoría</a>
+            </div>
+        </div>
+
+        <div class="panel-card">
             <h2>Exportar datos a CSV</h2>
             <p>Descarga reportes de solo lectura con la información actual de la base de datos.</p>
             <div class="inline-form">

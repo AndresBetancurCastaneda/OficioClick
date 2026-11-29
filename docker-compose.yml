@@ -7,6 +7,7 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       APP_FORCE_SECURE_COOKIES: ${APP_FORCE_SECURE_COOKIES:-false}
+      ANALYTICS_URL: ${ANALYTICS_URL:-http://analytics:8000/charts}
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: ${DB_USER:?Set DB_USER in .env}
@@ -17,6 +18,21 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/') !== false ? 0 : 1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  analytics:
+    build:
+      context: ./analytics
+    expose:
+      - "8000"
+    environment:
+      MPLCONFIGDIR: /tmp/matplotlib
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
       interval: 30s
       timeout: 5s
       retries: 3

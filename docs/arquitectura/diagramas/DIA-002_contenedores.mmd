@@ -4,9 +4,11 @@ flowchart LR
 
     subgraph Compose["Docker Compose"]
         Web["Contenedor web<br/>Apache 2.4 + PHP 8.2<br/>DocumentRoot: public/"]
+        Analytics["Contenedor analytics<br/>Python 3.12<br/>pandas + matplotlib/seaborn"]
         MySQL["Contenedor db<br/>MySQL 8.0"]
         Volume[("Volumen db_data")]
         Web -->|"MySQLi :3306"| MySQL
+        Web -->|"HTTP interno: datos agregados"| Analytics
         MySQL --> Volume
     end
 

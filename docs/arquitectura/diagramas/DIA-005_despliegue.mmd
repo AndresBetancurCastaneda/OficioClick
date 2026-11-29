@@ -5,9 +5,11 @@ flowchart LR
         Port["Puerto APP_PORT<br/>8080 por defecto"]
         subgraph Compose["Docker Compose"]
             Apache["web<br/>Apache 2.4 + PHP 8.2<br/>DocumentRoot: /var/www/html/public"]
+            Analytics["analytics<br/>Python 3.12<br/>solo red interna"]
             DB["db<br/>MySQL 8.0 :3306"]
             Data[("db_data")]
             Apache -->|"MySQLi / red interna"| DB
+            Apache -->|"HTTP / métricas agregadas"| Analytics
             DB --> Data
         end
         Env[".env<br/>variables locales"] -.-> Apache
