@@ -73,9 +73,9 @@ La aplicación se publica en HTTP dentro de Docker, enlazada por defecto a `127.
 - Cambia los secretos de base de datos antes del despliegue y limita el acceso SSH, Docker y al panel administrativo.
 - El proxy de ejemplo limita solicitudes POST por IP; registra cualquier ajuste y vigila respuestas HTTP 429 para no afectar participantes legítimos.
 - Configura monitoreo de disponibilidad, alertas, logs con retención y revisión de errores; no registres contraseñas, cookies, tokens ni datos personales.
-- Usa `docker compose config --quiet`, las pruebas de CI y los smoke tests antes de la liberación. Los datos sintéticos y una carga breve no demuestran UAT, 50 usuarios concurrentes ni 30 días de disponibilidad.
+- Usa `docker compose config --quiet`, las pruebas de CI y los smoke tests antes de la liberación. Los datos sintéticos y una carga breve no demuestran UAT, rendimiento sostenido con 50 usuarios ni disponibilidad operativa.
 - Registra un Go/No-Go con commit, responsable, resultados, defectos abiertos, respaldo/restauración probados y plan de reversión.
 
 ## Límites aún externos al repositorio
 
-Elegir el proveedor y dominio, emitir/renovar TLS, configurar el proxy, crear el archivo `.env` de producción, proteger los respaldos fuera del servidor, ejecutar UAT con participantes, evaluar NVDA, medir disponibilidad durante 30 días y obtener aprobaciones formales requiere acceso, responsables y evidencia que no se puede generar desde el código.
+Elegir el proveedor y dominio, emitir/renovar TLS, configurar el proxy, crear el archivo `.env` de producción, proteger los respaldos fuera del servidor, ejecutar UAT con participantes, evaluar NVDA, medir la disponibilidad operativa y obtener aprobaciones formales requiere acceso, responsables y evidencia que no se puede generar desde el código.
