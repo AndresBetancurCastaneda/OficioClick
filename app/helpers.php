@@ -915,8 +915,161 @@ function fetchDashboardMetrics(): ?array
     ];
 }
 
+function fetchAdminAnalyticsData(): ?array
+{
+    $db = dbConnection();
+    if ($db === null) {
+        return null;
+    }
+
+    $queries = [
+        'monthly_reservations' => [
+            'sql' => "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, estado AS status, COUNT(*) AS reservation_count
+                      FROM reserva
+                      GROUP BY DATE_FORMAT(created_at, '%Y-%m'), estado
+                      ORDER BY month, status",
+            'fields' => ['month' => 'string', 'status' => 'string', 'reservation_count' => 'int'],
+        ],
+        'category_demand' => [
+            'sql' => "SELECT c.nombre AS category,
+                             COUNT(DISTINCT r.id) AS reservation_count,
+                             COUNT(DISTINCT CASE
+                                 WHEN s.estado = 'activo' AND s.disponible = 1 THEN s.id
+                             END) AS available_service_count
+                      FROM categoria c
+                      LEFT JOIN servicio s ON s.categoria_id = c.id
+                      LEFT JOIN reserva r ON r.servicio_id = s.id
+                      GROUP BY c.id, c.nombre
+                      ORDER BY c.nombre",
+            'fields' => ['category' => 'string', 'reservation_count' => 'int', 'available_service_count' => 'int'],
+        ],
+        'category_ratings' => [
+            'sql' => "SELECT c.nombre AS category, cal.estrellas AS stars, COUNT(*) AS rating_count
+                      FROM calificacion cal
+                      INNER JOIN reserva r ON r.id = cal.reserva_id
+                      INNER JOIN servicio s ON s.id = r.servicio_id
+                      INNER JOIN categoria c ON c.id = s.categoria_id
+                      GROUP BY c.id, c.nombre, cal.estrellas
+                      ORDER BY c.nombre, cal.estrellas",
+            'fields' => ['category' => 'string', 'stars' => 'int', 'rating_count' => 'int'],
+        ],
+    ];
+
+    $analytics = [];
+    foreach ($queries as $key => $query) {
+        $result = mysqli_query($db, $query['sql']);
+        if ($result === false) {
+            error_log('OficioClick admin analytics query failed (' . $key . '): ' . mysqli_error($db));
+            return null;
+        }
+
+        $rows = [];
+        while ($row = mysqli_fetch_assoc($result)) {
+            foreach ($query['fields'] as $field => $type) {
+                $row[$field] = $type === 'int' ? (int) $row[$field] : (string) $row[$field];
+            }
+            $rows[] = $row;
+        }
+        mysqli_free_result($result);
+        $analytics[$key] = $rows;
+    }
+
+    return $analytics;
+}
+
+function generateAdminAnalyticsChart(array $analytics): ?string
+{
+    $analyticsUrl = getenv('ANALYTICS_URL') ?: 'http://127.0.0.1:8000/charts';
+    if (filter_var($analyticsUrl, FILTER_VALIDATE_URL) === false) {
+        error_log('OficioClick analytics service URL is invalid.');
+        return null;
+    }
+
+    $payload = json_encode($analytics, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($payload === false) {
+        error_log('OficioClick could not encode admin analytics data.');
+        return null;
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\nAccept: image/png\r\n",
+            'content' => $payload,
+            'timeout' => 8,
+            'ignore_errors' => true,
+        ],
+    ]);
+    $chart = @file_get_contents($analyticsUrl, false, $context);
+    $responseHeaders = $http_response_header ?? [];
+    $statusLine = $responseHeaders[0] ?? '';
+    $contentType = '';
+    foreach ($responseHeaders as $header) {
+        if (stripos($header, 'Content-Type:') === 0) {
+            $contentType = trim(substr($header, strlen('Content-Type:')));
+            break;
+        }
+    }
+
+    if (
+        $chart === false
+        || strlen($chart) > 5 * 1024 * 1024
+        || preg_match('/\s200\s/', $statusLine) !== 1
+        || stripos($contentType, 'image/png') !== 0
+        || substr($chart, 0, 8) !== "\x89PNG\r\n\x1a\n"
+    ) {
+        error_log('OficioClick analytics service did not return a valid chart image.');
+        return null;
+    }
+
+    return $chart;
+}
+
 function fetchAdminCsvData(string $dataset): ?array
 {
+    $analyticsReports = [
+        'analytics-reservations-monthly' => [
+            'filename' => 'oficioclick_reservas_por_mes.csv',
+            'headers' => ['Mes de registro', 'Estado actual', 'Reservas'],
+            'source' => 'monthly_reservations',
+            'fields' => ['month', 'status', 'reservation_count'],
+        ],
+        'analytics-category-demand' => [
+            'filename' => 'oficioclick_demanda_por_categoria.csv',
+            'headers' => ['Categoría', 'Reservas', 'Servicios activos disponibles'],
+            'source' => 'category_demand',
+            'fields' => ['category', 'reservation_count', 'available_service_count'],
+        ],
+        'analytics-category-ratings' => [
+            'filename' => 'oficioclick_calificaciones_por_categoria.csv',
+            'headers' => ['Categoría', 'Estrellas', 'Número de calificaciones'],
+            'source' => 'category_ratings',
+            'fields' => ['category', 'stars', 'rating_count'],
+        ],
+    ];
+
+    if (isset($analyticsReports[$dataset])) {
+        $analytics = fetchAdminAnalyticsData();
+        if ($analytics === null) {
+            return null;
+        }
+
+        $report = $analyticsReports[$dataset];
+        $rows = [];
+        foreach ($analytics[$report['source']] as $row) {
+            $rows[] = array_map(
+                static fn(string $field) => $row[$field],
+                $report['fields']
+            );
+        }
+
+        return [
+            'filename' => $report['filename'],
+            'headers' => $report['headers'],
+            'rows' => $rows,
+        ];
+    }
+
     $reports = [
         'reservations' => [
             'filename' => 'oficioclick_reservas.csv',

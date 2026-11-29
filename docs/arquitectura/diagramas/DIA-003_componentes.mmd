@@ -7,7 +7,7 @@ flowchart TB
     subgraph App["app/"]
         Boot["bootstrap.php<br/>sesión y arranque"]
         Config["config.php<br/>configuración DB"]
-        Helpers["helpers.php<br/>consultas y reglas compartidas"]
+        Helpers["helpers.php<br/>consultas, reportes y reglas"]
     end
     subgraph Views["views/"]
         Layout["layouts/base.php"]
@@ -15,6 +15,7 @@ flowchart TB
     end
     Schema["database/schema.sql<br/>esquema y datos base"]
     DB[("MySQL 8.0")]
+    Analytics["Servicio Python interno<br/>pandas + matplotlib/seaborn"]
 
     Browser --> Entry
     Browser --> Assets
@@ -24,4 +25,5 @@ flowchart TB
     Entry --> Pages
     Pages --> Layout
     Helpers --> DB
+    Helpers -->|"ruta admin; solo agregados no identificables"| Analytics
     Schema -. "inicialización" .-> DB

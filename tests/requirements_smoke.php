@@ -56,6 +56,22 @@ foreach ($reservations as $reservation) {
 $metrics = fetchDashboardMetrics();
 verify($metrics !== null, 'Dashboard metrics must be available.');
 verify(isset($metrics['users_total'], $metrics['active_services'], $metrics['reservations_total']), 'Admin summary metrics must include users, active services, and reservations.');
+$analytics = fetchAdminAnalyticsData();
+verify(
+    $analytics !== null
+        && isset($analytics['monthly_reservations'], $analytics['category_demand'], $analytics['category_ratings']),
+    'Admin analytics must provide monthly reservations, category demand, and category ratings.'
+);
+foreach ([
+    'analytics-reservations-monthly',
+    'analytics-category-demand',
+    'analytics-category-ratings',
+] as $analyticsDataset) {
+    verify(
+        fetchAdminCsvData($analyticsDataset) !== null,
+        'Each analytics report must be exportable as CSV for an administrator.'
+    );
+}
 verify(is_array(fetchAdminServices()), 'Admin service management query must return a list.');
 verify(is_array(fetchAdminReviews()), 'Admin review moderation query must return a list.');
 verify(is_array(fetchAdminActions()), 'Admin audit query must return a list.');

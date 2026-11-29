@@ -1347,10 +1347,35 @@ switch ($page) {
         $viewData['reviews'] = fetchAdminReviews();
         $viewData['adminActions'] = fetchAdminActions();
         break;
+    case 'admin-analytics-chart':
+        requireRole(['Administrador']);
+        $analytics = fetchAdminAnalyticsData();
+        $chart = $analytics === null ? null : generateAdminAnalyticsChart($analytics);
+        if ($chart === null) {
+            http_response_code(503);
+            header('Content-Type: text/plain; charset=UTF-8');
+            header('Cache-Control: no-store, private');
+            echo 'No se pudo generar el gráfico. Revisa la conexión y los registros de la aplicación.';
+            exit;
+        }
+
+        header('Content-Type: image/png');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+        echo $chart;
+        exit;
     case 'admin-export':
         requireRole(['Administrador']);
         $dataset = (string) ($_GET['dataset'] ?? '');
-        if (!in_array($dataset, ['summary', 'reservations', 'services', 'users'], true)) {
+        if (!in_array($dataset, [
+            'summary',
+            'reservations',
+            'services',
+            'users',
+            'analytics-reservations-monthly',
+            'analytics-category-demand',
+            'analytics-category-ratings',
+        ], true)) {
             flash('error', 'El tipo de CSV solicitado no es válido.');
             redirect('admin-dashboard');
         }
