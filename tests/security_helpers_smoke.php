@@ -39,6 +39,35 @@ if (csrfToken() === $token) {
     exit(1);
 }
 
+$sessionIdBeforeExpiry = session_id();
+$_SESSION['user'] = ['id' => 42, 'role' => 'Trabajador'];
+$_SESSION['csrf_token'] = $token;
+$_SESSION['last_activity'] = 100;
+if (!enforceSessionIdleTimeout(1900, 1800)) {
+    fwrite(STDERR, "An idle session must expire at the configured timeout." . PHP_EOL);
+    exit(1);
+}
+if (
+    isLoggedIn()
+    || session_id() === $sessionIdBeforeExpiry
+    || !verifyCsrfToken($_SESSION['csrf_token'] ?? null)
+    || ($_SESSION['flash']['message'] ?? '') !== 'Tu sesión expiró por inactividad. Inicia sesión nuevamente.'
+) {
+    fwrite(STDERR, "An expired session must clear authentication and rotate its ID and CSRF token." . PHP_EOL);
+    exit(1);
+}
+if (enforceSessionIdleTimeout(1901, 1800)) {
+    fwrite(STDERR, "A recently active session must not expire." . PHP_EOL);
+    exit(1);
+}
+
+$_SESSION['user'] = ['id' => 42, 'role' => 'Trabajador'];
+$_SESSION['last_activity'] = '1901';
+if (!enforceSessionIdleTimeout(1901, 1800) || isLoggedIn()) {
+    fwrite(STDERR, "A malformed session activity timestamp must invalidate authentication." . PHP_EOL);
+    exit(1);
+}
+
 $sessionUser = ['id' => 42, 'role' => 'Trabajador'];
 $activeWorker = ['id' => 42, 'role_name' => 'Trabajador', 'estado' => 'activo'];
 $inactiveWorker = ['id' => 42, 'role_name' => 'Trabajador', 'estado' => 'inactivo'];
@@ -56,5 +85,10 @@ if (
     exit(1);
 }
 
-session_destroy();
+$_SESSION['user'] = $sessionUser;
+destroyCurrentSession();
+if (session_status() !== PHP_SESSION_NONE || isLoggedIn()) {
+    fwrite(STDERR, "Logout must destroy the active session." . PHP_EOL);
+    exit(1);
+}
 fwrite(STDOUT, "Security helper smoke checks passed." . PHP_EOL);

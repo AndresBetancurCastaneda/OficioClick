@@ -756,6 +756,7 @@ th {
 
 .dashboard-section { padding-top: 3rem; }
 .dashboard-shell { display: grid; gap: 22px; }
+.dashboard-shell > *, .dashboard-grid > * { min-width: 0; }
 .analytics-figure { margin: 22px 0; }
 .analytics-chart { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--white); }
 .analytics-figure figcaption { margin-top: 12px; line-height: 1.5; }

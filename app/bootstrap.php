@@ -20,6 +20,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+enforceSessionIdleTimeout(time());
+
 if (!ensureDatabase()) {
     $_SESSION['db_status'] = 'warning';
 }
