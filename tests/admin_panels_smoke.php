@@ -1,0 +1,69 @@
+<?php
+
+require_once __DIR__ . '/../app/config.php';
+require_once __DIR__ . '/../app/helpers.php';
+
+session_start();
+$_SESSION['user'] = ['id' => 1, 'name' => 'Admin', 'role' => 'Administrador'];
+
+function renderAdminPanel(string $page): string
+{
+    $formErrorDescription = '';
+    $metrics = null;
+    $categories = [];
+    $cities = [];
+    $services = [];
+    $reviews = [];
+    $adminActions = [];
+    $users = [];
+    $userFilters = ['role' => '', 'status' => '', 'city_id' => '', 'search' => ''];
+    $reservations = [];
+    $reservationFilters = [
+        'date_from' => '',
+        'date_to' => '',
+        'status' => '',
+        'category_id' => '',
+        'search' => '',
+    ];
+    $supportRequests = [];
+    $supportFilters = ['status' => '', 'type' => '', 'search' => ''];
+
+    ob_start();
+    include __DIR__ . '/../views/admin-dashboard.php';
+    return (string) ob_get_clean();
+}
+
+function checkPanel(bool $condition, string $message): void
+{
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$message}\n");
+        exit(1);
+    }
+}
+
+$dashboard = renderAdminPanel('admin-dashboard');
+$users = renderAdminPanel('admin-users');
+$reservations = renderAdminPanel('admin-reservations');
+$support = renderAdminPanel('admin-support');
+
+checkPanel(str_contains($dashboard, '<h2>Resumen de datos</h2>'), 'Admin home must show its summary.');
+checkPanel(!str_contains($dashboard, '<h2>Gestión de usuarios</h2>'), 'Admin home must not include user management.');
+checkPanel(!str_contains($dashboard, '<h2>Reservas y reportes</h2>'), 'Admin home must not include reservation management.');
+checkPanel(!str_contains($dashboard, '<h2>Soporte y quejas</h2>'), 'Admin home must not include support requests.');
+
+checkPanel(str_contains($users, '<h2>Gestión de usuarios</h2>'), 'User panel must show user management.');
+checkPanel(str_contains($users, 'Filtrar usuarios'), 'User panel must include its filters.');
+checkPanel(!str_contains($users, '<h2>Reservas y reportes</h2>'), 'User panel must not include reservations.');
+checkPanel(!str_contains($users, '<h2>Soporte y quejas</h2>'), 'User panel must not include support requests.');
+
+checkPanel(str_contains($reservations, '<h2>Reservas y reportes</h2>'), 'Reservation panel must show reservations.');
+checkPanel(str_contains($reservations, 'Filtrar reservas'), 'Reservation panel must include its filters.');
+checkPanel(!str_contains($reservations, '<h2>Gestión de usuarios</h2>'), 'Reservation panel must not include users.');
+checkPanel(!str_contains($reservations, '<h2>Soporte y quejas</h2>'), 'Reservation panel must not include support requests.');
+
+checkPanel(str_contains($support, '<h2>Soporte y quejas</h2>'), 'Support panel must show received requests.');
+checkPanel(str_contains($support, 'Filtrar solicitudes'), 'Support panel must include its filters.');
+checkPanel(!str_contains($support, '<h2>Gestión de usuarios</h2>'), 'Support panel must not include users.');
+checkPanel(!str_contains($support, '<h2>Reservas y reportes</h2>'), 'Support panel must not include reservations.');
+
+fwrite(STDOUT, "Admin panel smoke checks passed.\n");
