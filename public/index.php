@@ -458,7 +458,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 
     if ($action === 'logout') {
-        session_destroy();
+        destroyCurrentSession();
         redirect('home');
     }
 

@@ -102,6 +102,50 @@ function verifyCsrfToken(mixed $submittedToken): bool
         && hash_equals($sessionToken, $submittedToken);
 }
 
+function enforceSessionIdleTimeout(int $now, int $timeoutSeconds = 1800): bool
+{
+    $lastActivity = $_SESSION['last_activity'] ?? null;
+    $hasInvalidActivity = $lastActivity !== null
+        && (!is_int($lastActivity) || $lastActivity > $now);
+    $hasExpiredActivity = is_int($lastActivity)
+        && $now - $lastActivity >= $timeoutSeconds;
+
+    if ($hasInvalidActivity || $hasExpiredActivity) {
+        $_SESSION = [];
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException('Could not rotate the expired session ID.');
+        }
+        rotateCsrfToken();
+        flash('error', 'Tu sesión expiró por inactividad. Inicia sesión nuevamente.');
+    }
+
+    $_SESSION['last_activity'] = $now;
+    return $hasInvalidActivity || $hasExpiredActivity;
+}
+
+function destroyCurrentSession(): void
+{
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies') === '1') {
+        $cookie = session_get_cookie_params();
+        if (!setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $cookie['path'],
+            'domain' => $cookie['domain'],
+            'secure' => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite'] ?? 'Lax',
+        ])) {
+            throw new RuntimeException('Could not expire the current session cookie.');
+        }
+    }
+
+    if (!session_destroy()) {
+        throw new RuntimeException('Could not destroy the current session.');
+    }
+}
+
 function isValidAccountPassword(string $password): bool
 {
     return strlen($password) >= 8
