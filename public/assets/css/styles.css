@@ -499,6 +499,9 @@ th {
 .status-confirmada { background: rgba(43,108,176,0.12); color: var(--blue); }
 .status-finalizada { background: rgba(22,163,74,0.12); color: var(--green); }
 .status-cancelada { background: rgba(220,38,38,0.12); color: var(--red); }
+.status-nueva { background: rgba(217,119,6,0.12); color: var(--amber); }
+.status-en_revision { background: rgba(43,108,176,0.12); color: var(--blue); }
+.status-resuelta { background: rgba(22,163,74,0.12); color: var(--green); }
 
 .pagination {
   display: flex;
@@ -581,6 +584,7 @@ th {
 .site-footer h3, .site-footer p { color: white; }
 
 @media (max-width: 900px) {
+  .support-layout { grid-template-columns: 1fr; }
   .hero-grid, .detail-layout, .dashboard-grid, .category-grid, .product-grid, .filter-box {
     grid-template-columns: 1fr;
   }
@@ -757,6 +761,10 @@ th {
 .dashboard-section { padding-top: 3rem; }
 .dashboard-shell { display: grid; gap: 22px; }
 .dashboard-shell > *, .dashboard-grid > * { min-width: 0; }
+.support-layout { display: grid; grid-template-columns: minmax(260px,.75fr) minmax(0,1.25fr); gap: 22px; }
+.support-intro { align-self: start; }
+.support-contact { margin: 1.25rem 0; padding: 1rem; border-radius: 12px; background: #eef6ff; }
+.support-contact p { margin: .35rem 0; }
 .analytics-figure { margin: 22px 0; }
 .analytics-chart { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--white); }
 .analytics-figure figcaption { margin-top: 12px; line-height: 1.5; }

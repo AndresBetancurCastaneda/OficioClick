@@ -840,6 +840,93 @@ function fetchAdminActions(int $limit = 50): array
     return $rows;
 }
 
+function createSupportRequest(array $request): bool
+{
+    $db = dbConnection();
+    if ($db === null) {
+        return false;
+    }
+
+    $stmt = mysqli_prepare(
+        $db,
+        'INSERT INTO solicitud_soporte
+         (usuario_id, tipo, nombre, correo, telefono, asunto, mensaje)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    if ($stmt === false) {
+        return false;
+    }
+
+    $userId = isset($request['usuario_id']) ? (int) $request['usuario_id'] : null;
+    $tipo = (string) $request['tipo'];
+    $nombre = (string) $request['nombre'];
+    $correo = (string) $request['correo'];
+    $telefono = (string) ($request['telefono'] ?? '');
+    $asunto = (string) $request['asunto'];
+    $mensaje = (string) $request['mensaje'];
+    mysqli_stmt_bind_param(
+        $stmt,
+        'issssss',
+        $userId,
+        $tipo,
+        $nombre,
+        $correo,
+        $telefono,
+        $asunto,
+        $mensaje
+    );
+    $created = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    return $created;
+}
+
+function fetchSupportRequests(): array
+{
+    $db = dbConnection();
+    if ($db === null) {
+        return [];
+    }
+
+    $result = mysqli_query(
+        $db,
+        'SELECT s.*, u.nombre AS user_name, u.apellido AS user_lastname, r.nombre AS role_name
+         FROM solicitud_soporte s
+         LEFT JOIN usuario u ON u.id = s.usuario_id
+         LEFT JOIN rol r ON r.id = u.rol_id
+         ORDER BY s.created_at DESC, s.id DESC'
+    );
+    if ($result === false) {
+        return [];
+    }
+
+    $requests = [];
+    while ($row = mysqli_fetch_assoc($result)) {
+        $requests[] = $row;
+    }
+    mysqli_free_result($result);
+    return $requests;
+}
+
+function updateSupportRequestStatus(int $requestId, string $status): bool
+{
+    $db = dbConnection();
+    if ($db === null || !in_array($status, ['nueva', 'en_revision', 'resuelta'], true)) {
+        return false;
+    }
+
+    $stmt = mysqli_prepare(
+        $db,
+        'UPDATE solicitud_soporte SET estado = ? WHERE id = ?'
+    );
+    if ($stmt === false) {
+        return false;
+    }
+    mysqli_stmt_bind_param($stmt, 'si', $status, $requestId);
+    $updated = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    return $updated;
+}
+
 function logAdminAction(int $adminId, string $action, string $entity, ?int $entityId, array $details = []): bool
 {
     $db = dbConnection();

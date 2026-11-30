@@ -18,6 +18,68 @@ $db = dbConnection();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $action = $_POST['action'];
 
+    if ($action === 'submit-support') {
+        $allowedTypes = ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'];
+        $tipo = trim((string) ($_POST['support_type'] ?? ''));
+        $nombre = trim((string) ($_POST['support_name'] ?? ''));
+        $correo = strtolower(trim((string) ($_POST['support_email'] ?? '')));
+        $telefono = trim((string) ($_POST['support_phone'] ?? ''));
+        $asunto = trim((string) ($_POST['support_subject'] ?? ''));
+        $mensaje = trim((string) ($_POST['support_message'] ?? ''));
+
+        if (
+            !in_array($tipo, $allowedTypes, true)
+            || $nombre === ''
+            || !filter_var($correo, FILTER_VALIDATE_EMAIL)
+            || $asunto === ''
+            || strlen($mensaje) < 10
+        ) {
+            flash('error', 'Completa el tipo, tus datos, el asunto y una descripción de al menos 10 caracteres.');
+            redirect('support');
+        }
+
+        $userId = isLoggedIn() ? (int) $_SESSION['user']['id'] : null;
+        $created = createSupportRequest([
+            'usuario_id' => $userId,
+            'tipo' => $tipo,
+            'nombre' => $nombre,
+            'correo' => $correo,
+            'telefono' => $telefono,
+            'asunto' => $asunto,
+            'mensaje' => $mensaje,
+        ]);
+
+        if (!$created) {
+            flash('error', 'No fue posible registrar tu solicitud. Inténtalo nuevamente.');
+            redirect('support');
+        }
+
+        flash('success', 'Tu solicitud fue enviada. El equipo administrativo la revisará.');
+        redirect('support');
+    }
+
+    if ($action === 'update-support-status') {
+        requireRole(['Administrador']);
+        $requestId = (int) ($_POST['support_request_id'] ?? 0);
+        $status = (string) ($_POST['support_status'] ?? '');
+        if (
+            $requestId <= 0
+            || !updateSupportRequestStatus($requestId, $status)
+        ) {
+            flash('error', 'No fue posible actualizar el estado de la solicitud.');
+            redirect('admin-dashboard');
+        }
+        logAdminAction(
+            (int) $_SESSION['user']['id'],
+            'update_support_status',
+            'support_request',
+            $requestId,
+            ['status' => $status]
+        );
+        flash('success', 'Estado de la solicitud de soporte actualizado.');
+        redirect('admin-dashboard');
+    }
+
     if ($action === 'register') {
         $nombre = trim((string) ($_POST['nombre'] ?? ''));
         $apellido = trim((string) ($_POST['apellido'] ?? ''));
@@ -1219,6 +1281,9 @@ switch ($page) {
         $viewData['categories'] = categoryOptions();
         $viewData['metrics'] = fetchDashboardMetrics();
         break;
+    case 'support':
+        $view = 'support';
+        break;
     case 'register':
         $view = 'register';
         $viewData['cities'] = cityOptions();
@@ -1346,6 +1411,7 @@ switch ($page) {
         $viewData['services'] = fetchAdminServices();
         $viewData['reviews'] = fetchAdminReviews();
         $viewData['adminActions'] = fetchAdminActions();
+        $viewData['supportRequests'] = fetchSupportRequests();
         break;
     case 'admin-analytics-chart':
         requireRole(['Administrador']);
