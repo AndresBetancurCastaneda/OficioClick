@@ -3,10 +3,25 @@
         <div class="section-header">
             <div>
                 <span class="eyebrow">Administrador</span>
-                <h1>Panel administrativo</h1>
+                <h1><?php
+                    echo match ($page) {
+                        'admin-users' => 'Administración de usuarios',
+                        'admin-reservations' => 'Administración de reservas',
+                        'admin-support' => 'Soporte recibido',
+                        default => 'Panel administrativo',
+                    };
+                ?></h1>
             </div>
         </div>
 
+        <nav class="inline-form" aria-label="Paneles de administración">
+            <a class="btn btn-secondary" href="index.php?page=admin-dashboard">Resumen y servicios</a>
+            <a class="btn btn-secondary" href="index.php?page=admin-users">Usuarios</a>
+            <a class="btn btn-secondary" href="index.php?page=admin-reservations">Reservas</a>
+            <a class="btn btn-secondary" href="index.php?page=admin-support">Soporte y quejas</a>
+        </nav>
+
+        <?php if ($page === 'admin-dashboard'): ?>
         <div class="panel-card">
             <h2>Resumen de datos</h2>
             <?php if ($metrics === null): ?>
@@ -65,7 +80,9 @@
                 <a class="btn btn-secondary" href="index.php?page=admin-export&amp;dataset=users">Usuarios</a>
             </div>
         </div>
+        <?php endif; ?>
 
+        <?php if ($page === 'admin-users'): ?>
         <div class="panel-card">
             <h2>Crear usuario</h2>
             <p>Registra cuentas de Cliente o Trabajador. Para asignar un rol de Administrador, usa la gestión de usuarios.</p>
@@ -126,6 +143,41 @@
         <div class="dashboard-grid">
             <div class="panel-card wide-panel">
                 <h2>Gestión de usuarios</h2>
+                <form method="get" action="index.php" class="filter-box"<?php echo $formErrorDescription; ?>>
+                    <input type="hidden" name="page" value="admin-users">
+                    <label>
+                        Buscar
+                        <input type="search" name="search" maxlength="100" value="<?php echo e($userFilters['search']); ?>" placeholder="Nombre, correo o documento">
+                    </label>
+                    <label>
+                        Rol
+                        <select name="role">
+                            <option value="">Todos</option>
+                            <?php foreach (['Cliente', 'Trabajador', 'Administrador'] as $roleOption): ?>
+                                <option value="<?php echo e($roleOption); ?>" <?php echo $userFilters['role'] === $roleOption ? 'selected' : ''; ?>><?php echo e($roleOption); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>
+                        Estado
+                        <select name="status">
+                            <option value="">Todos</option>
+                            <option value="activo" <?php echo $userFilters['status'] === 'activo' ? 'selected' : ''; ?>>Activo</option>
+                            <option value="inactivo" <?php echo $userFilters['status'] === 'inactivo' ? 'selected' : ''; ?>>Bloqueado</option>
+                        </select>
+                    </label>
+                    <label>
+                        Ciudad
+                        <select name="city_id">
+                            <option value="">Todas</option>
+                            <?php foreach ($cities as $city): ?>
+                                <option value="<?php echo (int) $city['id']; ?>" <?php echo (string) $userFilters['city_id'] === (string) $city['id'] ? 'selected' : ''; ?>><?php echo e($city['nombre']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary" type="submit">Filtrar usuarios</button>
+                    <a class="btn btn-secondary" href="index.php?page=admin-users">Limpiar</a>
+                </form>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -176,7 +228,9 @@
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
+        <?php if ($page === 'admin-dashboard'): ?>
         <div class="panel-card">
             <h2>Gestión de servicios</h2>
             <?php if (empty($services)): ?>
@@ -294,11 +348,17 @@
                 </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
+        <?php if ($page === 'admin-reservations'): ?>
         <div class="panel-card full-width-panel">
             <h2>Reservas y reportes</h2>
             <form method="get" action="index.php" class="filter-box"<?php echo $formErrorDescription; ?>>
-                <input type="hidden" name="page" value="admin-dashboard">
+                <input type="hidden" name="page" value="admin-reservations">
+                <label>
+                    Buscar
+                    <input type="search" name="search" maxlength="100" value="<?php echo e($reservationFilters['search']); ?>" placeholder="Servicio o cliente">
+                </label>
                 <label>
                     Estado
                     <select name="status">
@@ -326,7 +386,7 @@
                     <input type="date" name="date_to" value="<?php echo e($reservationFilters['date_to']); ?>">
                 </label>
                 <button class="btn btn-primary" type="submit">Filtrar reservas</button>
-                <a class="btn btn-secondary" href="index.php?page=admin-dashboard">Limpiar</a>
+                <a class="btn btn-secondary" href="index.php?page=admin-reservations">Limpiar</a>
             </form>
             <?php if (empty($reservations)): ?>
                 <div class="empty-state"><p>No hay reservas registradas.</p></div>
@@ -371,9 +431,38 @@
                 </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
+        <?php if ($page === 'admin-support'): ?>
         <div class="panel-card">
             <h2>Soporte y quejas</h2>
+            <form method="get" action="index.php" class="filter-box"<?php echo $formErrorDescription; ?>>
+                <input type="hidden" name="page" value="admin-support">
+                <label>
+                    Buscar
+                    <input type="search" name="search" maxlength="100" value="<?php echo e($supportFilters['search']); ?>" placeholder="Asunto, contacto o descripción">
+                </label>
+                <label>
+                    Tipo
+                    <select name="type">
+                        <option value="">Todos</option>
+                        <?php foreach (['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'] as $typeOption): ?>
+                            <option value="<?php echo e($typeOption); ?>" <?php echo $supportFilters['type'] === $typeOption ? 'selected' : ''; ?>><?php echo e($typeOption); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label>
+                    Estado
+                    <select name="status">
+                        <option value="">Todos</option>
+                        <option value="nueva" <?php echo $supportFilters['status'] === 'nueva' ? 'selected' : ''; ?>>Nueva</option>
+                        <option value="en_revision" <?php echo $supportFilters['status'] === 'en_revision' ? 'selected' : ''; ?>>En revisión</option>
+                        <option value="resuelta" <?php echo $supportFilters['status'] === 'resuelta' ? 'selected' : ''; ?>>Resuelta</option>
+                    </select>
+                </label>
+                <button class="btn btn-primary" type="submit">Filtrar solicitudes</button>
+                <a class="btn btn-secondary" href="index.php?page=admin-support">Limpiar</a>
+            </form>
             <?php if (empty($supportRequests)): ?>
                 <div class="empty-state"><p>No hay solicitudes de soporte registradas.</p></div>
             <?php else: ?>
@@ -424,7 +513,9 @@
                 </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
 
+        <?php if ($page === 'admin-dashboard'): ?>
         <div class="panel-card">
             <h2>Registro de auditoría administrativa</h2>
             <?php if (empty($adminActions)): ?>
@@ -456,5 +547,6 @@
                 </div>
             <?php endif; ?>
         </div>
+        <?php endif; ?>
     </div>
 </section>

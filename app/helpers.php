@@ -670,6 +670,13 @@ function fetchReservationsForUser(int $userId, string $role, array $filters = []
             $params[] = (int) $filters['category_id'];
             $types .= 'i';
         }
+        if (!empty($filters['search'])) {
+            $sql .= ' AND (s.titulo LIKE ? OR CONCAT(client.nombre, " ", client.apellido) LIKE ?)';
+            $search = '%' . trim((string) $filters['search']) . '%';
+            $params[] = $search;
+            $params[] = $search;
+            $types .= 'ss';
+        }
         $sql .= ' ORDER BY r.fecha DESC, r.hora DESC';
 
         $stmt = mysqli_prepare($db, $sql);
@@ -684,6 +691,11 @@ function fetchReservationsForUser(int $userId, string $role, array $filters = []
     }
 
     $result = mysqli_stmt_get_result($stmt);
+    if ($result === false) {
+        error_log('OficioClick reservation query result failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
+        return [];
+    }
     $rows = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $rows[] = $row;
@@ -713,30 +725,69 @@ function fetchUserServices(int $userId): array
     return $rows;
 }
 
-function fetchUsersTable(): array
+function fetchUsersTable(array $filters = []): array
 {
     $db = dbConnection();
     if ($db === null) {
         return [];
     }
 
-    $result = mysqli_query(
-        $db,
-        'SELECT u.*, r.nombre AS role_name, c.nombre AS city_name
-         FROM usuario u
-         INNER JOIN rol r ON r.id = u.rol_id
-         LEFT JOIN ciudad c ON c.id = u.ciudad_id
-         ORDER BY u.created_at DESC'
-    );
-    if ($result === false) {
-        error_log('OficioClick users query failed: ' . mysqli_error($db));
+    $sql = 'SELECT u.*, r.nombre AS role_name, c.nombre AS city_name
+            FROM usuario u
+            INNER JOIN rol r ON r.id = u.rol_id
+            LEFT JOIN ciudad c ON c.id = u.ciudad_id
+            WHERE 1 = 1';
+    $params = [];
+    $types = '';
+
+    if (!empty($filters['role']) && in_array($filters['role'], ['Cliente', 'Trabajador', 'Administrador'], true)) {
+        $sql .= ' AND r.nombre = ?';
+        $params[] = $filters['role'];
+        $types .= 's';
+    }
+    if (!empty($filters['status']) && in_array($filters['status'], ['activo', 'inactivo'], true)) {
+        $sql .= ' AND u.estado = ?';
+        $params[] = $filters['status'];
+        $types .= 's';
+    }
+    if (!empty($filters['city_id'])) {
+        $sql .= ' AND u.ciudad_id = ?';
+        $params[] = (int) $filters['city_id'];
+        $types .= 'i';
+    }
+    if (!empty($filters['search'])) {
+        $sql .= ' AND (u.nombre LIKE ? OR u.apellido LIKE ? OR u.email LIKE ? OR u.documento_identidad LIKE ?)';
+        $search = '%' . trim((string) $filters['search']) . '%';
+        array_push($params, $search, $search, $search, $search);
+        $types .= 'ssss';
+    }
+    $sql .= ' ORDER BY u.created_at DESC';
+
+    $stmt = mysqli_prepare($db, $sql);
+    if ($stmt === false) {
+        error_log('OficioClick users query preparation failed: ' . mysqli_error($db));
+        return [];
+    }
+    if ($params) {
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+    }
+    if (!mysqli_stmt_execute($stmt)) {
+        error_log('OficioClick users query failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
         return [];
     }
 
+    $result = mysqli_stmt_get_result($stmt);
+    if ($result === false) {
+        error_log('OficioClick users query result failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
+        return [];
+    }
     $rows = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $rows[] = $row;
     }
+    mysqli_stmt_close($stmt);
     return $rows;
 }
 
@@ -880,30 +931,64 @@ function createSupportRequest(array $request): bool
     return $created;
 }
 
-function fetchSupportRequests(): array
+function fetchSupportRequests(array $filters = []): array
 {
     $db = dbConnection();
     if ($db === null) {
         return [];
     }
 
-    $result = mysqli_query(
-        $db,
-        'SELECT s.*, u.nombre AS user_name, u.apellido AS user_lastname, r.nombre AS role_name
-         FROM solicitud_soporte s
-         LEFT JOIN usuario u ON u.id = s.usuario_id
-         LEFT JOIN rol r ON r.id = u.rol_id
-         ORDER BY s.created_at DESC, s.id DESC'
-    );
-    if ($result === false) {
+    $sql = 'SELECT s.*, u.nombre AS user_name, u.apellido AS user_lastname, r.nombre AS role_name
+            FROM solicitud_soporte s
+            LEFT JOIN usuario u ON u.id = s.usuario_id
+            LEFT JOIN rol r ON r.id = u.rol_id
+            WHERE 1 = 1';
+    $params = [];
+    $types = '';
+
+    if (!empty($filters['status']) && in_array($filters['status'], ['nueva', 'en_revision', 'resuelta'], true)) {
+        $sql .= ' AND s.estado = ?';
+        $params[] = $filters['status'];
+        $types .= 's';
+    }
+    if (!empty($filters['type']) && in_array($filters['type'], ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'], true)) {
+        $sql .= ' AND s.tipo = ?';
+        $params[] = $filters['type'];
+        $types .= 's';
+    }
+    if (!empty($filters['search'])) {
+        $sql .= ' AND (s.nombre LIKE ? OR s.correo LIKE ? OR s.asunto LIKE ? OR s.mensaje LIKE ?)';
+        $search = '%' . trim((string) $filters['search']) . '%';
+        array_push($params, $search, $search, $search, $search);
+        $types .= 'ssss';
+    }
+    $sql .= ' ORDER BY s.created_at DESC, s.id DESC';
+
+    $stmt = mysqli_prepare($db, $sql);
+    if ($stmt === false) {
+        error_log('OficioClick support request query preparation failed: ' . mysqli_error($db));
+        return [];
+    }
+    if ($params) {
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+    }
+    if (!mysqli_stmt_execute($stmt)) {
+        error_log('OficioClick support request query failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
         return [];
     }
 
+    $result = mysqli_stmt_get_result($stmt);
+    if ($result === false) {
+        error_log('OficioClick support request query result failed: ' . mysqli_stmt_error($stmt));
+        mysqli_stmt_close($stmt);
+        return [];
+    }
     $requests = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $requests[] = $row;
     }
-    mysqli_free_result($result);
+    mysqli_stmt_close($stmt);
     return $requests;
 }
 

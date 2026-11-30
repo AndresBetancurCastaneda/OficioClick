@@ -26,16 +26,20 @@
             <nav class="main-nav" id="primary-navigation">
                 <a href="index.php?page=home">Inicio</a>
                 <a href="index.php?page=catalog">Buscar servicios</a>
-                <a href="index.php?page=support">Soporte y quejas</a>
                 <?php if (isLoggedIn()): ?>
                     <?php if ($_SESSION['user']['role'] === 'Cliente'): ?>
                         <a href="index.php?page=client-dashboard">Mi panel</a>
                         <a href="index.php?page=profile">Mi perfil</a>
+                        <a href="index.php?page=support">Soporte y quejas</a>
                     <?php elseif ($_SESSION['user']['role'] === 'Trabajador'): ?>
                         <a href="index.php?page=worker-dashboard">Mi panel</a>
                         <a href="index.php?page=profile">Mi perfil</a>
+                        <a href="index.php?page=support">Soporte y quejas</a>
                     <?php elseif ($_SESSION['user']['role'] === 'Administrador'): ?>
                         <a href="index.php?page=admin-dashboard">Administración</a>
+                        <a href="index.php?page=admin-users">Usuarios</a>
+                        <a href="index.php?page=admin-reservations">Reservas</a>
+                        <a href="index.php?page=admin-support">Soporte recibido</a>
                     <?php endif; ?>
                 <?php endif; ?>
             </nav>
@@ -79,7 +83,9 @@
                 <h2>Explora</h2>
                 <a href="index.php?page=catalog">Buscar servicios</a>
                 <a href="index.php?page=register">Crear una cuenta</a>
-                <a href="index.php?page=support">Soporte y quejas</a>
+                <?php if (isLoggedIn() && in_array($_SESSION['user']['role'], ['Cliente', 'Trabajador'], true)): ?>
+                    <a href="index.php?page=support">Soporte y quejas</a>
+                <?php endif; ?>
             </div>
             <div>
                 <h2>Categorías</h2>

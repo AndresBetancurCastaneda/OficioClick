@@ -8,7 +8,7 @@
                 <p><strong>Correo:</strong> <a href="mailto:ac20061234@gmail.com">ac20061234@gmail.com</a></p>
                 <p><strong>WhatsApp o llamada:</strong> <a href="tel:+573135409526">313 540 9526</a></p>
             </div>
-            <p class="muted-text">Las solicitudes se reciben de forma privada y solo pueden ser consultadas por una cuenta Administradora.</p>
+            <p class="muted-text">Solo clientes y trabajadores con sesión iniciada pueden enviar solicitudes. El contenido es privado y únicamente lo consulta el equipo administrador.</p>
         </div>
 
         <div class="panel-card">

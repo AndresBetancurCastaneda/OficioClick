@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $action = $_POST['action'];
 
     if ($action === 'submit-support') {
+        requireRole(['Cliente', 'Trabajador']);
         $allowedTypes = ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'];
         $tipo = trim((string) ($_POST['support_type'] ?? ''));
         $nombre = trim((string) ($_POST['support_name'] ?? ''));
@@ -38,9 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             redirect('support');
         }
 
-        $userId = isLoggedIn() ? (int) $_SESSION['user']['id'] : null;
         $created = createSupportRequest([
-            'usuario_id' => $userId,
+            'usuario_id' => (int) $_SESSION['user']['id'],
             'tipo' => $tipo,
             'nombre' => $nombre,
             'correo' => $correo,
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || !updateSupportRequestStatus($requestId, $status)
         ) {
             flash('error', 'No fue posible actualizar el estado de la solicitud.');
-            redirect('admin-dashboard');
+            redirect('admin-support');
         }
         logAdminAction(
             (int) $_SESSION['user']['id'],
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             ['status' => $status]
         );
         flash('success', 'Estado de la solicitud de soporte actualizado.');
-        redirect('admin-dashboard');
+        redirect('admin-support');
     }
 
     if ($action === 'register') {
@@ -241,31 +241,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || !in_array($role, ['Cliente', 'Trabajador'], true)
         ) {
             flash('error', 'Revisa los datos del usuario y la contraseña antes de continuar.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         if (!findCityById($cityId)) {
             flash('error', 'Selecciona una ciudad válida.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         if (fetchUserByEmail($email)) {
             flash('error', 'El correo ya se encuentra registrado.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         $documentQuery = mysqli_prepare($db, 'SELECT id FROM usuario WHERE documento_identidad = ? LIMIT 1');
         if ($documentQuery === false) {
             error_log('OficioClick admin user document query preparation failed: ' . mysqli_error($db));
             flash('error', 'No se pudo validar el documento. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         mysqli_stmt_bind_param($documentQuery, 's', $documento);
         if (!mysqli_stmt_execute($documentQuery)) {
             error_log('OficioClick admin user document query failed: ' . mysqli_stmt_error($documentQuery));
             mysqli_stmt_close($documentQuery);
             flash('error', 'No se pudo validar el documento. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         $documentResult = mysqli_stmt_get_result($documentQuery);
         $documentExists = $documentResult === false ? null : mysqli_fetch_assoc($documentResult);
@@ -273,25 +273,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if ($documentResult === false) {
             error_log('OficioClick admin user document result failed: ' . mysqli_error($db));
             flash('error', 'No se pudo validar el documento. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         if ($documentExists) {
             flash('error', 'El documento de identidad ya se encuentra registrado.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         $roleQuery = mysqli_prepare($db, 'SELECT id FROM rol WHERE nombre = ? LIMIT 1');
         if ($roleQuery === false) {
             error_log('OficioClick admin user role query preparation failed: ' . mysqli_error($db));
             flash('error', 'No se pudo validar el rol. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         mysqli_stmt_bind_param($roleQuery, 's', $role);
         if (!mysqli_stmt_execute($roleQuery)) {
             error_log('OficioClick admin user role query failed: ' . mysqli_stmt_error($roleQuery));
             mysqli_stmt_close($roleQuery);
             flash('error', 'No se pudo validar el rol. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         $roleResult = mysqli_stmt_get_result($roleQuery);
         $roleRow = $roleResult === false ? null : mysqli_fetch_assoc($roleResult);
@@ -299,16 +299,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if ($roleResult === false) {
             error_log('OficioClick admin user role result failed: ' . mysqli_error($db));
             flash('error', 'No se pudo validar el rol. Inténtalo nuevamente.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         if (!$roleRow) {
             flash('error', 'No se encontró el rol solicitado.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         if (!mysqli_begin_transaction($db)) {
             flash('error', 'No se pudo iniciar la creación administrativa.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         $userId = insertUserAccount(
@@ -349,11 +349,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     ? 'El correo o documento ya se encuentra registrado.'
                     : 'No se pudo crear el usuario. Revisa los registros de la aplicación.'
             );
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         flash('success', 'Usuario creado correctamente.');
-        redirect('admin-dashboard');
+        redirect('admin-users');
     }
 
     if ($action === 'update-profile') {
@@ -914,14 +914,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             if ($role === 'Cliente') {
                 redirect('client-dashboard');
             }
-            redirect($role === 'Administrador' ? 'admin-dashboard' : 'worker-dashboard');
+            redirect($role === 'Administrador' ? 'admin-reservations' : 'worker-dashboard');
         }
 
         $adminTransaction = $role === 'Administrador';
         if ($adminTransaction && !mysqli_begin_transaction($db)) {
             mysqli_stmt_close($stmt);
             flash('error', 'No se pudo iniciar el registro de auditoría de la reserva.');
-            redirect('admin-dashboard');
+            redirect('admin-reservations');
         }
 
         $updated = mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) === 1;
@@ -947,7 +947,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if ($role === 'Cliente') {
             redirect('client-dashboard');
         }
-        redirect($role === 'Administrador' ? 'admin-dashboard' : 'worker-dashboard');
+        redirect($role === 'Administrador' ? 'admin-reservations' : 'worker-dashboard');
     }
 
     if ($action === 'update-user') {
@@ -964,7 +964,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || !in_array($status, $allowedStatuses, true)
         ) {
             flash('error', 'Los datos de actualización de usuario no son válidos.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         if (
@@ -972,7 +972,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             && ($role !== 'Administrador' || $status !== 'activo')
         ) {
             flash('error', 'No puedes cambiar tu propio rol ni desactivar tu cuenta de administrador.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         $targetQuery = mysqli_prepare($db, 'SELECT id FROM usuario WHERE id = ? LIMIT 1');
@@ -984,7 +984,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         if (!$targetUser) {
             flash('error', 'El usuario seleccionado no existe.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         $stmt = mysqli_prepare(
@@ -998,7 +998,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if (!mysqli_begin_transaction($db)) {
             mysqli_stmt_close($stmt);
             flash('error', 'No se pudo iniciar la actualización administrativa.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
         $updated = mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
@@ -1017,11 +1017,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         if (!$updated) {
             flash('error', 'No se pudo actualizar el usuario.');
-            redirect('admin-dashboard');
+            redirect('admin-users');
         }
 
         flash('success', 'Usuario actualizado correctamente.');
-        redirect('admin-dashboard');
+        redirect('admin-users');
     }
 
     if ($action === 'admin-update-service') {
@@ -1282,6 +1282,7 @@ switch ($page) {
         $viewData['metrics'] = fetchDashboardMetrics();
         break;
     case 'support':
+        requireRole(['Cliente', 'Trabajador']);
         $view = 'support';
         break;
     case 'register':
@@ -1371,10 +1372,51 @@ switch ($page) {
     case 'admin-dashboard':
         requireRole(['Administrador']);
         $view = 'admin-dashboard';
+        $viewData['metrics'] = fetchDashboardMetrics();
+        $viewData['categories'] = categoryOptions();
+        $viewData['services'] = fetchAdminServices();
+        $viewData['reviews'] = fetchAdminReviews();
+        $viewData['adminActions'] = fetchAdminActions();
+        break;
+    case 'admin-users':
+        requireRole(['Administrador']);
+        $role = trim((string) ($_GET['role'] ?? ''));
+        $status = trim((string) ($_GET['status'] ?? ''));
+        $search = trim((string) ($_GET['search'] ?? ''));
+        $rawCityId = trim((string) ($_GET['city_id'] ?? ''));
+        $cityId = $rawCityId === '' ? 0 : filter_var($rawCityId, FILTER_VALIDATE_INT);
+        if (
+            ($role !== '' && !in_array($role, ['Cliente', 'Trabajador', 'Administrador'], true))
+            || ($status !== '' && !in_array($status, ['activo', 'inactivo'], true))
+            || ($rawCityId !== '' && ($cityId === false || $cityId <= 0))
+            || strlen($search) > 100
+        ) {
+            flash('error', 'Revisa los filtros de usuarios e inténtalo nuevamente.');
+            redirect('admin-users');
+        }
+        $view = 'admin-dashboard';
+        $viewData['users'] = fetchUsersTable([
+            'role' => $role,
+            'status' => $status,
+            'city_id' => $cityId ?: '',
+            'search' => $search,
+        ]);
+        $viewData['userFilters'] = [
+            'role' => $role,
+            'status' => $status,
+            'city_id' => $cityId ?: '',
+            'search' => $search,
+        ];
+        $viewData['cities'] = cityOptions();
+        break;
+    case 'admin-reservations':
+        requireRole(['Administrador']);
         $dateFrom = trim((string) ($_GET['date_from'] ?? ''));
         $dateTo = trim((string) ($_GET['date_to'] ?? ''));
-        $reservationStatus = (string) ($_GET['status'] ?? '');
-        $categoryId = (int) ($_GET['category_id'] ?? 0);
+        $reservationStatus = trim((string) ($_GET['status'] ?? ''));
+        $categoryRaw = trim((string) ($_GET['category_id'] ?? ''));
+        $categoryId = $categoryRaw === '' ? 0 : filter_var($categoryRaw, FILTER_VALIDATE_INT);
+        $search = trim((string) ($_GET['search'] ?? ''));
         foreach ([$dateFrom, $dateTo] as $filterDate) {
             if ($filterDate !== '') {
                 $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $filterDate);
@@ -1385,33 +1427,55 @@ switch ($page) {
                     || $parsedDate->format('Y-m-d') !== $filterDate
                 ) {
                     flash('error', 'La fecha indicada para filtrar reservas no es válida.');
-                    redirect('admin-dashboard');
+                    redirect('admin-reservations');
                 }
             }
         }
         if (
             ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo)
             || ($reservationStatus !== '' && !in_array($reservationStatus, ['pendiente', 'confirmada', 'finalizada', 'cancelada'], true))
+            || ($categoryRaw !== '' && ($categoryId === false || $categoryId <= 0))
+            || strlen($search) > 100
         ) {
             flash('error', 'Revisa el rango de fechas y el estado de las reservas.');
-            redirect('admin-dashboard');
+            redirect('admin-reservations');
         }
         $adminFilters = [
             'date_from' => $dateFrom,
             'date_to' => $dateTo,
             'status' => $reservationStatus,
-            'category_id' => $categoryId > 0 ? $categoryId : '',
+            'category_id' => $categoryId ?: '',
+            'search' => $search,
         ];
-        $viewData['users'] = fetchUsersTable();
+        $view = 'admin-dashboard';
         $viewData['reservations'] = fetchReservationsForUser((int) $_SESSION['user']['id'], 'Administrador', $adminFilters);
-        $viewData['metrics'] = fetchDashboardMetrics();
         $viewData['reservationFilters'] = $adminFilters;
         $viewData['categories'] = categoryOptions();
-        $viewData['cities'] = cityOptions();
-        $viewData['services'] = fetchAdminServices();
-        $viewData['reviews'] = fetchAdminReviews();
-        $viewData['adminActions'] = fetchAdminActions();
-        $viewData['supportRequests'] = fetchSupportRequests();
+        break;
+    case 'admin-support':
+        requireRole(['Administrador']);
+        $status = trim((string) ($_GET['status'] ?? ''));
+        $type = trim((string) ($_GET['type'] ?? ''));
+        $search = trim((string) ($_GET['search'] ?? ''));
+        if (
+            ($status !== '' && !in_array($status, ['nueva', 'en_revision', 'resuelta'], true))
+            || ($type !== '' && !in_array($type, ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'], true))
+            || strlen($search) > 100
+        ) {
+            flash('error', 'Revisa los filtros de soporte e inténtalo nuevamente.');
+            redirect('admin-support');
+        }
+        $view = 'admin-dashboard';
+        $viewData['supportRequests'] = fetchSupportRequests([
+            'status' => $status,
+            'type' => $type,
+            'search' => $search,
+        ]);
+        $viewData['supportFilters'] = [
+            'status' => $status,
+            'type' => $type,
+            'search' => $search,
+        ];
         break;
     case 'admin-analytics-chart':
         requireRole(['Administrador']);

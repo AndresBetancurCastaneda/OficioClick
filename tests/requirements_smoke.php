@@ -84,5 +84,50 @@ verify(
         && array_key_exists('ciudad_id', $profile),
     'Profile details must be retrievable for an existing account, including an optional city.'
 );
+$userFilters = [
+    'role' => $users[0]['role_name'],
+    'status' => $users[0]['estado'],
+    'search' => $users[0]['email'],
+];
+if (!empty($users[0]['ciudad_id'])) {
+    $userFilters['city_id'] = (int) $users[0]['ciudad_id'];
+}
+$filteredUsers = fetchUsersTable($userFilters);
+verify(
+    count(array_filter($filteredUsers, static fn(array $user): bool => (int) $user['id'] === (int) $users[0]['id'])) === 1,
+    'Admin user role, status, city, and search filters must include the matching account.'
+);
+
+$allAdminReservations = fetchReservationsForUser(0, 'Administrador');
+if ($allAdminReservations) {
+    $reservationToFind = $allAdminReservations[0];
+    $filteredReservations = fetchReservationsForUser(0, 'Administrador', [
+        'search' => substr($reservationToFind['titulo'], 0, 40),
+    ]);
+    verify(
+        count(array_filter(
+            $filteredReservations,
+            static fn(array $reservation): bool => (int) $reservation['id'] === (int) $reservationToFind['id']
+        )) === 1,
+        'Admin reservation search must find a matching service.'
+    );
+}
+
+$supportRequests = fetchSupportRequests();
+if ($supportRequests) {
+    $supportRequestToFind = $supportRequests[0];
+    $filteredSupportRequests = fetchSupportRequests([
+        'status' => $supportRequestToFind['estado'],
+        'type' => $supportRequestToFind['tipo'],
+        'search' => substr($supportRequestToFind['asunto'], 0, 40),
+    ]);
+    verify(
+        count(array_filter(
+            $filteredSupportRequests,
+            static fn(array $request): bool => (int) $request['id'] === (int) $supportRequestToFind['id']
+        )) === 1,
+        'Admin support status, type, and search filters must find a matching request.'
+    );
+}
 
 fwrite(STDOUT, "Requirement smoke checks passed." . PHP_EOL);
