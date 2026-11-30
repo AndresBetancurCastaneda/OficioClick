@@ -26,6 +26,7 @@
             <nav class="main-nav" id="primary-navigation">
                 <a href="index.php?page=home">Inicio</a>
                 <a href="index.php?page=catalog">Buscar servicios</a>
+                <a href="index.php?page=support">Soporte y quejas</a>
                 <?php if (isLoggedIn()): ?>
                     <?php if ($_SESSION['user']['role'] === 'Cliente'): ?>
                         <a href="index.php?page=client-dashboard">Mi panel</a>
@@ -78,6 +79,7 @@
                 <h2>Explora</h2>
                 <a href="index.php?page=catalog">Buscar servicios</a>
                 <a href="index.php?page=register">Crear una cuenta</a>
+                <a href="index.php?page=support">Soporte y quejas</a>
             </div>
             <div>
                 <h2>Categorías</h2>

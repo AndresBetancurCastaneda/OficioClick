@@ -1,0 +1,56 @@
+<section class="section">
+    <div class="container support-layout">
+        <div class="panel-card support-intro">
+            <span class="eyebrow">Servicio al cliente</span>
+            <h1>Soporte y quejas</h1>
+            <p>Comunícanos incumplimientos de reservas, problemas de pago, inconvenientes con un trabajador o cliente, o cualquier otra situación relacionada con OficioClick.</p>
+            <div class="support-contact">
+                <p><strong>Correo:</strong> <a href="mailto:ac20061234@gmail.com">ac20061234@gmail.com</a></p>
+                <p><strong>WhatsApp o llamada:</strong> <a href="tel:+573135409526">313 540 9526</a></p>
+            </div>
+            <p class="muted-text">Las solicitudes se reciben de forma privada y solo pueden ser consultadas por una cuenta Administradora.</p>
+        </div>
+
+        <div class="panel-card">
+            <h2>Enviar una solicitud</h2>
+            <form method="post" action="index.php" class="form-grid"<?php echo $formErrorDescription; ?>>
+                <input type="hidden" name="action" value="submit-support">
+                <?php echo csrfField(); ?>
+                <label>
+                    Tipo de solicitud
+                    <select name="support_type" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="Queja cliente">Queja de un cliente</option>
+                        <option value="Queja trabajador">Queja de un trabajador</option>
+                        <option value="Incumplimiento de reserva">Incumplimiento de reserva</option>
+                        <option value="Pago">Problema de pago</option>
+                        <option value="Otro">Otro inconveniente</option>
+                    </select>
+                </label>
+                <label>
+                    Nombre
+                    <input type="text" name="support_name" maxlength="120" value="<?php echo e(isLoggedIn() ? $_SESSION['user']['name'] : ''); ?>" required>
+                </label>
+                <label>
+                    Correo
+                    <input type="email" name="support_email" maxlength="150" value="<?php echo e(isLoggedIn() ? $_SESSION['user']['email'] : ''); ?>" required>
+                </label>
+                <label>
+                    Teléfono
+                    <input type="tel" name="support_phone" maxlength="40" value="">
+                </label>
+                <label class="full-width">
+                    Asunto
+                    <input type="text" name="support_subject" maxlength="150" required>
+                </label>
+                <label class="full-width">
+                    Describe lo ocurrido
+                    <textarea name="support_message" minlength="10" maxlength="4000" rows="7" required></textarea>
+                </label>
+                <div class="form-actions full-width">
+                    <button class="btn btn-primary" type="submit">Enviar solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

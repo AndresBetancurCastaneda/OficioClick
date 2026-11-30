@@ -373,6 +373,59 @@
         </div>
 
         <div class="panel-card">
+            <h2>Soporte y quejas</h2>
+            <?php if (empty($supportRequests)): ?>
+                <div class="empty-state"><p>No hay solicitudes de soporte registradas.</p></div>
+            <?php else: ?>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Contacto</th>
+                                <th>Asunto y descripción</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($supportRequests as $supportRequest): ?>
+                                <tr>
+                                    <td><?php echo e($supportRequest['created_at']); ?></td>
+                                    <td><?php echo e($supportRequest['tipo']); ?></td>
+                                    <td>
+                                        <strong><?php echo e($supportRequest['nombre']); ?></strong><br>
+                                        <?php echo e($supportRequest['correo']); ?><br>
+                                        <?php echo e($supportRequest['telefono'] ?: 'Sin teléfono'); ?>
+                                    </td>
+                                    <td>
+                                        <strong><?php echo e($supportRequest['asunto']); ?></strong>
+                                        <p><?php echo e($supportRequest['mensaje']); ?></p>
+                                    </td>
+                                    <td><span class="status-badge status-<?php echo e($supportRequest['estado']); ?>"><?php echo e(str_replace('_', ' ', $supportRequest['estado'])); ?></span></td>
+                                    <td>
+                                        <form method="post" action="index.php" class="inline-form compact-inline"<?php echo $formErrorDescription; ?>>
+                                            <input type="hidden" name="action" value="update-support-status">
+                                            <input type="hidden" name="support_request_id" value="<?php echo (int) $supportRequest['id']; ?>">
+                                            <?php echo csrfField(); ?>
+                                            <select name="support_status" class="compact-select" aria-label="Estado de la solicitud de soporte">
+                                                <option value="nueva" <?php echo $supportRequest['estado'] === 'nueva' ? 'selected' : '' ?>>Nueva</option>
+                                                <option value="en_revision" <?php echo $supportRequest['estado'] === 'en_revision' ? 'selected' : '' ?>>En revisión</option>
+                                                <option value="resuelta" <?php echo $supportRequest['estado'] === 'resuelta' ? 'selected' : '' ?>>Resuelta</option>
+                                            </select>
+                                            <button class="btn btn-small btn-primary" type="submit">Guardar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <div class="panel-card">
             <h2>Registro de auditoría administrativa</h2>
             <?php if (empty($adminActions)): ?>
                 <div class="empty-state"><p>Aún no hay acciones administrativas registradas.</p></div>
