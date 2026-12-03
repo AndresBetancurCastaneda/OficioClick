@@ -62,48 +62,50 @@
                                         <td><?php echo formatMoney((float) $service['precio']); ?></td>
                                         <td><span class="status-badge status-<?php echo e(strtolower($service['estado'])); ?>"><?php echo e(ucfirst($service['estado'])); ?></span></td>
                                         <td>
-                                            <details class="service-edit">
-                                                <summary class="text-link">Editar</summary>
-                                                <form method="post" action="index.php" class="stacked-form"<?php echo $formErrorDescription; ?>>
-                                                    <input type="hidden" name="action" value="update-service">
+                                            <div class="service-actions">
+                                                <details class="service-edit">
+                                                    <summary class="text-link">Editar</summary>
+                                                    <form method="post" action="index.php" class="stacked-form"<?php echo $formErrorDescription; ?>>
+                                                        <input type="hidden" name="action" value="update-service">
+                                                        <input type="hidden" name="service_id" value="<?php echo (int) $service['id']; ?>">
+                                                        <?php echo csrfField(); ?>
+                                                        <label>
+                                                            Título
+                                                            <input type="text" name="titulo" value="<?php echo e($service['titulo']); ?>" required>
+                                                        </label>
+                                                        <label>
+                                                            Descripción
+                                                            <textarea name="descripcion" rows="3" required><?php echo e($service['descripcion']); ?></textarea>
+                                                        </label>
+                                                        <label>
+                                                            Categoría
+                                                            <select name="categoria" required>
+                                                                <?php foreach ($categories as $category): ?>
+                                                                    <option value="<?php echo e($category['nombre']); ?>" <?php echo $service['category_name'] === $category['nombre'] ? 'selected' : ''; ?>><?php echo e($category['nombre']); ?></option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                        </label>
+                                                        <label>
+                                                            Precio por hora
+                                                            <input type="number" min="1" step="1000" name="precio" value="<?php echo e((string) $service['precio']); ?>" required>
+                                                        </label>
+                                                        <button class="btn btn-primary btn-small" type="submit">Guardar cambios</button>
+                                                    </form>
+                                                </details>
+                                                <form method="post" action="index.php" class="inline-form compact-inline"<?php echo $formErrorDescription; ?>>
+                                                    <input type="hidden" name="action" value="toggle-service-status">
+                                                    <input type="hidden" name="service_id" value="<?php echo (int) $service['id']; ?>">
+                                                    <input type="hidden" name="status" value="<?php echo $service['estado'] === 'activo' ? 'inactivo' : 'activo'; ?>">
+                                                    <?php echo csrfField(); ?>
+                                                    <button class="btn btn-secondary btn-small" type="submit"><?php echo $service['estado'] === 'activo' ? 'Desactivar' : 'Activar'; ?></button>
+                                                </form>
+                                                <form method="post" action="index.php" class="inline-form compact-inline" data-confirm="¿Eliminar este servicio? Si tiene reservas asociadas no se podrá borrar."<?php echo $formErrorDescription; ?>>
+                                                    <input type="hidden" name="action" value="delete-service">
                                                     <input type="hidden" name="service_id" value="<?php echo (int) $service['id']; ?>">
                                                     <?php echo csrfField(); ?>
-                                                    <label>
-                                                        Título
-                                                        <input type="text" name="titulo" value="<?php echo e($service['titulo']); ?>" required>
-                                                    </label>
-                                                    <label>
-                                                        Descripción
-                                                        <textarea name="descripcion" rows="3" required><?php echo e($service['descripcion']); ?></textarea>
-                                                    </label>
-                                                    <label>
-                                                        Categoría
-                                                        <select name="categoria" required>
-                                                            <?php foreach ($categories as $category): ?>
-                                                                <option value="<?php echo e($category['nombre']); ?>" <?php echo $service['category_name'] === $category['nombre'] ? 'selected' : ''; ?>><?php echo e($category['nombre']); ?></option>
-                                                            <?php endforeach; ?>
-                                                        </select>
-                                                    </label>
-                                                    <label>
-                                                        Precio por hora
-                                                        <input type="number" min="1" step="1000" name="precio" value="<?php echo e((string) $service['precio']); ?>" required>
-                                                    </label>
-                                                    <button class="btn btn-primary btn-small" type="submit">Guardar cambios</button>
+                                                    <button class="btn btn-secondary btn-small" type="submit">Eliminar</button>
                                                 </form>
-                                            </details>
-                                            <form method="post" action="index.php" class="inline-form compact-inline"<?php echo $formErrorDescription; ?>>
-                                                <input type="hidden" name="action" value="toggle-service-status">
-                                                <input type="hidden" name="service_id" value="<?php echo (int) $service['id']; ?>">
-                                                <input type="hidden" name="status" value="<?php echo $service['estado'] === 'activo' ? 'inactivo' : 'activo'; ?>">
-                                                <?php echo csrfField(); ?>
-                                                <button class="btn btn-secondary btn-small" type="submit"><?php echo $service['estado'] === 'activo' ? 'Desactivar' : 'Activar'; ?></button>
-                                            </form>
-                                            <form method="post" action="index.php" class="inline-form compact-inline" data-confirm="¿Eliminar este servicio? Si tiene reservas asociadas no se podrá borrar."<?php echo $formErrorDescription; ?>>
-                                                <input type="hidden" name="action" value="delete-service">
-                                                <input type="hidden" name="service_id" value="<?php echo (int) $service['id']; ?>">
-                                                <?php echo csrfField(); ?>
-                                                <button class="btn btn-secondary btn-small" type="submit">Eliminar</button>
-                                            </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

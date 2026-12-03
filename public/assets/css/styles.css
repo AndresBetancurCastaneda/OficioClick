@@ -521,6 +521,15 @@ th {
 .service-edit summary { cursor: pointer; font-weight: 700; }
 .service-edit form { margin-top: 0.75rem; min-width: 250px; }
 
+.service-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.service-actions > form { margin: 0; }
+
 /* Estructuras reutilizadas por paneles de cliente, trabajador y administración. */
 .dashboard-grid {
   display: grid;
