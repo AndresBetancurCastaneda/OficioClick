@@ -23,6 +23,7 @@
                 <span class="sr-only">Abrir menú de navegación</span>
             </button>
 
+            <!-- Los enlaces se adaptan al rol; el controlador vuelve a validar cada ruta privada. -->
             <nav class="main-nav" id="primary-navigation">
                 <a href="index.php?page=home">Inicio</a>
                 <a href="index.php?page=catalog">Buscar servicios</a>

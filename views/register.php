@@ -1,3 +1,4 @@
+<!-- El registro admite roles públicos limitados; correo y documento se validan también en servidor. -->
 <section class="auth-section">
     <div class="container auth-shell">
         <div class="auth-card wide">

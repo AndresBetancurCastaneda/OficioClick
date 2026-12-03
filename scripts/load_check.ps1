@@ -1,3 +1,4 @@
+# Compara respuestas y latencia p95 de rutas públicas con umbrales de QA local.
 param(
     [string]$BaseUrl = "http://localhost:8080",
     [int]$RequestCount = 200

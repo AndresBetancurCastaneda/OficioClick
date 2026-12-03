@@ -1,3 +1,4 @@
+<!-- El controlador valida los filtros y entrega únicamente resultados paginados del catálogo. -->
 <section class="section">
     <div class="container">
         <div class="section-header">

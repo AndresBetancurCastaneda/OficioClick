@@ -1,3 +1,4 @@
+<!-- El detalle es público; la reserva solo se ofrece a clientes y vuelve a validarse en el servidor. -->
 <section class="section">
     <div class="container detail-layout">
         <article class="detail-card">

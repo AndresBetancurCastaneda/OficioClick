@@ -1,3 +1,4 @@
+<!-- El controlador valida credenciales, estado de cuenta y token CSRF al recibir este formulario. -->
 <section class="auth-section">
     <div class="container auth-shell narrow">
         <div class="auth-card">

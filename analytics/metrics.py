@@ -21,12 +21,14 @@ STATUS_LABELS = {
 
 
 def _dataframe(rows: object, columns: tuple[str, ...]) -> pd.DataFrame:
+    """Convierte una lista de filas agregadas al esquema tabular esperado."""
     if not isinstance(rows, list):
         raise ValueError("Expected a list of analytics rows.")
     return pd.DataFrame.from_records(rows, columns=columns)
 
 
 def reservations_by_month(rows: object) -> pd.DataFrame:
+    """Agrupa por mes y estado, rechazando conteos o etiquetas fuera del contrato."""
     columns = ("month", "status", "reservation_count")
     frame = _dataframe(rows, columns)
     if frame.empty:
@@ -56,6 +58,7 @@ def reservations_by_month(rows: object) -> pd.DataFrame:
 
 
 def category_demand(rows: object) -> pd.DataFrame:
+    """Resume reservas y servicios disponibles por categoría."""
     columns = ("category", "reservation_count", "available_service_count")
     frame = _dataframe(rows, columns)
     if frame.empty:
@@ -80,6 +83,7 @@ def category_demand(rows: object) -> pd.DataFrame:
 
 
 def category_rating_summary(rows: object) -> pd.DataFrame:
+    """Calcula promedios ponderados por categoría a partir del conteo de estrellas."""
     columns = ("category", "stars", "rating_count")
     frame = _dataframe(rows, columns)
     if frame.empty:
@@ -112,6 +116,7 @@ def category_rating_summary(rows: object) -> pd.DataFrame:
 
 
 def create_analytics_chart(payload: dict[str, Any]) -> bytes:
+    """Renderiza en PNG las series mensuales, la demanda y las calificaciones."""
     monthly = reservations_by_month(payload.get("monthly_reservations"))
     demand = category_demand(payload.get("category_demand"))
     ratings = category_rating_summary(payload.get("category_ratings"))

@@ -1,3 +1,4 @@
+<!-- Página pública: las categorías, servicios destacados e indicadores llegan desde el controlador. -->
 <section class="hero">
     <div class="container hero-grid">
         <div class="hero-copy">

@@ -13,6 +13,18 @@ function verify(bool $condition, string $message): void
 
 $cities = cityOptions();
 $categories = categoryOptions();
+$db = dbConnection();
+verify($db !== null, 'The account uniqueness check requires the configured database.');
+$emailIndexes = mysqli_query($db, 'SHOW INDEX FROM usuario');
+verify($emailIndexes !== false, 'The account email index must be inspectable.');
+$emailIsUnique = false;
+while ($index = mysqli_fetch_assoc($emailIndexes)) {
+    if ($index['Column_name'] === 'email' && (int) $index['Non_unique'] === 0) {
+        $emailIsUnique = true;
+    }
+}
+mysqli_free_result($emailIndexes);
+verify($emailIsUnique, 'Email must remain unique for active and inactive accounts.');
 verify(count($cities) >= 10, 'Expected the Medellin metropolitan-area city list.');
 verify(count($categories) === 4, 'Only the four project service categories should be offered.');
 verify(findCityById((int) $cities[0]['id']), 'A listed city must be valid for registration.');
@@ -29,6 +41,8 @@ verify(!isAllowedServiceCategory('Jardinería'), 'Categories outside the scope m
     'min_rating' => '3',
 ]);
 verify(strpos($where, 's.disponible = 1') !== false, 'Availability must be included in the catalog filters.');
+verify(strpos($where, 'u.estado = "activo"') !== false, 'Inactive workers must not appear in the public catalog.');
+verify(strpos($where, 'r.nombre = "Trabajador"') !== false, 'Only worker accounts may publish public services.');
 verify(strpos($where, 's.precio >= ?') !== false, 'Minimum price must be included in the catalog filters.');
 verify(strpos($where, 's.precio <= ?') !== false, 'Maximum price must be included in the catalog filters.');
 verify(strpos($where, 'AVG(cal.estrellas)') !== false, 'Minimum rating must use recorded reviews.');
@@ -41,6 +55,8 @@ $services = fetchServices($catalogFilters + ['per_page' => 12, 'page' => 1]);
 verify(count($services) <= 12, 'Catalog pagination must respect its page size.');
 foreach ($services as $service) {
     verify(isAllowedServiceCategory((string) $service['category_name']), 'Catalog results must stay within the four categories.');
+    verify($service['worker_status'] === 'activo', 'Catalog services must belong to active workers.');
+    verify($service['worker_role'] === 'Trabajador', 'Catalog services must belong to worker accounts.');
     verify((float) $service['precio'] > 0, 'Published service prices must be positive.');
 }
 

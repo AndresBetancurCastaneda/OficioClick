@@ -13,11 +13,13 @@ app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
 @app.get("/health")
 def health() -> tuple[dict[str, str], int]:
+    """Expone una respuesta mínima para comprobar la disponibilidad del servicio."""
     return {"status": "ok"}, 200
 
 
 @app.post("/charts")
 def charts() -> Any:
+    """Valida métricas agregadas y devuelve el gráfico como imagen PNG."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "A JSON analytics payload is required."}), 400

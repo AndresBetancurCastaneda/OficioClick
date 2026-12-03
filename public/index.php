@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 
+// Rechaza formularios POST antes de despachar acciones si falta el token CSRF de sesión.
 if (
     ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
     && !verifyCsrfToken($_POST['csrf_token'] ?? null)
@@ -13,8 +14,10 @@ if (
     exit;
 }
 
+// Reutiliza la conexión en los controladores de esta solicitud.
 $db = dbConnection();
 
+// Procesa cambios de estado y escrituras antes de seleccionar una vista.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $action = $_POST['action'];
 
@@ -690,6 +693,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             redirect('catalog');
         }
 
+        // Los bloqueos de cuenta serializan reservas simultáneas de un mismo cliente o trabajador.
         if (!mysqli_begin_transaction($db)) {
             flash('error', 'No se pudo iniciar la validación del horario. Inténtalo nuevamente.');
             redirect('catalog');
@@ -868,6 +872,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $allowedTransition = false;
         $stmt = null;
 
+        // Cada rol solo puede realizar transiciones concretas desde estados aún abiertos.
         if ($reservation && !in_array($currentStatus, ['finalizada', 'cancelada'], true)) {
             if (
                 $role === 'Trabajador'
@@ -958,6 +963,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $allowedRoles = ['Cliente', 'Trabajador', 'Administrador'];
         $allowedStatuses = ['activo', 'inactivo'];
 
+        // Evita que una acción de administración bloquee o degrade la propia cuenta activa.
         if (
             $userId <= 0
             || !in_array($role, $allowedRoles, true)
@@ -1270,6 +1276,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
 }
 
+// La selección de vista controla el contenido; los paneles privados vuelven a validar el rol.
 $page = $_GET['page'] ?? 'home';
 $view = 'home';
 $viewData = [];
@@ -1337,8 +1344,14 @@ switch ($page) {
     case 'service':
         $serviceId = (int) ($_GET['id'] ?? 0);
         $service = fetchServiceById($serviceId);
-        if (!$service) {
-            flash('error', 'El servicio solicitado no existe.');
+        if (
+            !$service
+            || $service['estado'] !== 'activo'
+            || (int) $service['disponible'] !== 1
+            || $service['worker_status'] !== 'activo'
+            || $service['worker_role'] !== 'Trabajador'
+        ) {
+            flash('error', 'El servicio solicitado no existe o ya no está disponible.');
             redirect('catalog');
         }
         $view = 'service-detail';
@@ -1479,6 +1492,7 @@ switch ($page) {
         break;
     case 'admin-analytics-chart':
         requireRole(['Administrador']);
+        // El servicio de análisis recibe únicamente métricas agregadas, nunca datos de cuenta.
         $analytics = fetchAdminAnalyticsData();
         $chart = $analytics === null ? null : generateAdminAnalyticsChart($analytics);
         if ($chart === null) {
@@ -1515,6 +1529,7 @@ switch ($page) {
             flash('error', 'No se pudo generar el CSV. Revisa la conexión y los registros de la aplicación.');
             redirect('admin-dashboard');
         }
+        // Registra la exportación antes de transmitir datos administrativos al navegador.
         if (!logAdminAction((int) $_SESSION['user']['id'], 'export_csv', 'report', null, ['dataset' => $dataset])) {
             flash('error', 'No se pudo registrar la descarga en la auditoría.');
             redirect('admin-dashboard');

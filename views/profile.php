@@ -1,3 +1,4 @@
+<!-- El controlador exige cliente o trabajador y conserva la unicidad de correo y documento. -->
 <section class="section">
     <div class="container dashboard-shell">
         <div class="section-header">

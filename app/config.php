@@ -28,6 +28,7 @@ if (!in_array(APP_ENV, ['development', 'test', 'production'], true)) {
     exit($message);
 }
 
+/** Devuelve errores que impedirían iniciar con una configuración segura de producción. */
 function productionConfigurationErrors(array $settings): array
 {
     $errors = [];
