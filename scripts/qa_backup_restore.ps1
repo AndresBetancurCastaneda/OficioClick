@@ -1,3 +1,4 @@
+# Prueba respaldo y restauración en una base desechable con prefijo obligatorio.
 param(
     [string]$DatabaseName = "oficioclick_backup_restore_test",
     [string]$ComposeDirectory = (Join-Path $PSScriptRoot '..'),

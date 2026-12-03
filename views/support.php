@@ -1,3 +1,4 @@
+<!-- La ruta exige sesión de cliente o trabajador y el controlador valida también el POST. -->
 <section class="section">
     <div class="container support-layout">
         <div class="panel-card support-intro">

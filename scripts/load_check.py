@@ -1,3 +1,5 @@
+"""Mide latencia p95 y errores de páginas públicas mediante solicitudes concurrentes."""
+
 import concurrent.futures
 import time
 import urllib.request
@@ -14,6 +16,7 @@ latencies = []
 errors = []
 
 def request(url):
+    """Solicita una URL y registra su latencia o el tipo de error observado."""
     started = time.perf_counter()
     try:
         with urllib.request.urlopen(url, timeout=10) as response:

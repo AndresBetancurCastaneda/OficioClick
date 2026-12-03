@@ -1,5 +1,6 @@
 <?php
 
+/** Abre y reutiliza la conexión MySQL configurada para la solicitud actual. */
 function dbConnection(): ?mysqli
 {
     static $connection = null;
@@ -35,6 +36,7 @@ function dbConnection(): ?mysqli
     return $connection;
 }
 
+/** Comprueba que la conexión y la tabla principal de cuentas estén disponibles. */
 function ensureDatabase(): bool
 {
     $connection = dbConnection();
@@ -52,22 +54,26 @@ function ensureDatabase(): bool
     return true;
 }
 
+/** Escapa texto para insertarlo de forma segura en una página HTML. */
 function e(string $value): string
 {
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+/** Redirige a una página interna y termina la solicitud actual. */
 function redirect(string $page): void
 {
     header('Location: index.php?page=' . rawurlencode($page));
     exit;
 }
 
+/** Guarda un mensaje temporal para mostrarlo después de una redirección. */
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'] = ['type' => $type, 'message' => $message];
 }
 
+/** Recupera y elimina el mensaje temporal de la sesión. */
 function getFlash(): ?array
 {
     if (!isset($_SESSION['flash'])) {
@@ -79,11 +85,13 @@ function getFlash(): ?array
     return $flash;
 }
 
+/** Indica si la sesión contiene una identidad de usuario autenticada. */
 function isLoggedIn(): bool
 {
     return isset($_SESSION['user']['id']);
 }
 
+/** Obtiene o crea el token CSRF aleatorio de la sesión. */
 function csrfToken(): string
 {
     if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
@@ -93,16 +101,19 @@ function csrfToken(): string
     return $_SESSION['csrf_token'];
 }
 
+/** Sustituye el token CSRF después de un cambio de contexto de autenticación. */
 function rotateCsrfToken(): void
 {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+/** Genera el campo oculto CSRF para incluirlo en un formulario. */
 function csrfField(): string
 {
     return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
 }
 
+/** Compara el token enviado con el token vigente usando comparación constante. */
 function verifyCsrfToken(mixed $submittedToken): bool
 {
     $sessionToken = $_SESSION['csrf_token'] ?? null;
@@ -112,6 +123,7 @@ function verifyCsrfToken(mixed $submittedToken): bool
         && hash_equals($sessionToken, $submittedToken);
 }
 
+/** Invalida sesiones vencidas o con actividad manipulada y registra la actividad actual. */
 function enforceSessionIdleTimeout(int $now, int $timeoutSeconds = 1800): bool
 {
     $lastActivity = $_SESSION['last_activity'] ?? null;
@@ -133,6 +145,7 @@ function enforceSessionIdleTimeout(int $now, int $timeoutSeconds = 1800): bool
     return $hasInvalidActivity || $hasExpiredActivity;
 }
 
+/** Elimina los datos de sesión y expira su cookie en el navegador. */
 function destroyCurrentSession(): void
 {
     $_SESSION = [];
@@ -156,6 +169,7 @@ function destroyCurrentSession(): void
     }
 }
 
+/** Aplica los requisitos mínimos de longitud, letras y números de la contraseña. */
 function isValidAccountPassword(string $password): bool
 {
     return strlen($password) >= 8
@@ -163,6 +177,7 @@ function isValidAccountPassword(string $password): bool
         && preg_match('/\d/', $password) === 1;
 }
 
+/** Devuelve la identidad autenticada almacenada en la sesión, si existe. */
 function currentUser(): ?array
 {
     if (!isLoggedIn()) {
@@ -172,6 +187,7 @@ function currentUser(): ?array
     return $_SESSION['user'];
 }
 
+/** Exige una sesión autenticada antes de continuar con una ruta protegida. */
 function requireLogin(): void
 {
     if (!isLoggedIn()) {
@@ -180,6 +196,7 @@ function requireLogin(): void
     }
 }
 
+/** Revalida el estado y rol en la base antes de autorizar una acción protegida. */
 function requireRole(array $allowedRoles): void
 {
     requireLogin();
@@ -205,6 +222,7 @@ function requireRole(array $allowedRoles): void
     }
 }
 
+/** Verifica que la sesión corresponda a la cuenta activa y conserve su rol. */
 function sessionMatchesActiveUser(array $sessionUser, array $databaseUser): bool
 {
     return isset(
@@ -219,6 +237,7 @@ function sessionMatchesActiveUser(array $sessionUser, array $databaseUser): bool
         && $sessionUser['role'] === $databaseUser['role_name'];
 }
 
+/** Cierra la identidad actual y redirige con el motivo de invalidación. */
 function invalidateCurrentUserSession(string $message): void
 {
     unset($_SESSION['user']);
@@ -227,6 +246,7 @@ function invalidateCurrentUserSession(string $message): void
     redirect('login');
 }
 
+/** Busca el nombre del rol asociado a una cuenta. */
 function userRoleName(int $roleId): string
 {
     $db = dbConnection();
@@ -244,6 +264,7 @@ function userRoleName(int $roleId): string
     return $row['nombre'] ?? 'Usuario';
 }
 
+/** Obtiene las categorías permitidas que se muestran en formularios. */
 function categoryOptions(): array
 {
     $db = dbConnection();
@@ -269,6 +290,7 @@ function categoryOptions(): array
     return $categories;
 }
 
+/** Obtiene el catálogo de ciudades disponible para la aplicación. */
 function cityOptions(): array
 {
     $db = dbConnection();
@@ -291,6 +313,7 @@ function cityOptions(): array
     return $cities;
 }
 
+/** Confirma que el identificador de ciudad exista en el catálogo. */
 function findCityById(int $cityId): bool
 {
     $db = dbConnection();
@@ -318,6 +341,7 @@ function findCityById(int $cityId): bool
     return $exists;
 }
 
+/** Recupera los datos de perfil editables de una cuenta existente. */
 function fetchUserProfile(int $userId): ?array
 {
     $db = dbConnection();
@@ -357,6 +381,7 @@ function fetchUserProfile(int $userId): ?array
     return $profile ?: null;
 }
 
+/** Crea una cuenta nueva y conserva en la base únicamente el hash de su contraseña. */
 function insertUserAccount(
     mysqli $db,
     int $roleId,
@@ -410,6 +435,7 @@ function insertUserAccount(
     return $userId;
 }
 
+/** Normaliza variantes conocidas de escritura de las categorías del proyecto. */
 function normalizeCategoryName(string $value): string
 {
     $map = [
@@ -425,6 +451,7 @@ function normalizeCategoryName(string $value): string
     return $map[$key] ?? trim($value);
 }
 
+/** Limita los servicios a las cuatro categorías aprobadas por el producto. */
 function isAllowedServiceCategory(string $value): bool
 {
     return in_array(
@@ -434,6 +461,7 @@ function isAllowedServiceCategory(string $value): bool
     );
 }
 
+/** Busca una cuenta por correo y agrega el nombre de su rol. */
 function fetchUserByEmail(string $email): ?array
 {
     $db = dbConnection();
@@ -451,6 +479,7 @@ function fetchUserByEmail(string $email): ?array
     return $user ?: null;
 }
 
+/** Busca una cuenta por identificador y agrega el nombre de su rol. */
 function fetchUserById(int $id): ?array
 {
     $db = dbConnection();
@@ -468,10 +497,13 @@ function fetchUserById(int $id): ?array
     return $user ?: null;
 }
 
+/** Construye condiciones SQL y parámetros enlazados para filtrar el catálogo. */
 function serviceFilterConditions(array $filters): array
 {
     $conditions = [
         's.estado = "activo"',
+        'u.estado = "activo"',
+        'r.nombre = "Trabajador"',
         "c.nombre IN ('Plomería', 'Electricidad', 'Obra blanca', 'Aseo general')",
     ];
     $params = [];
@@ -520,6 +552,7 @@ function serviceFilterConditions(array $filters): array
     return [implode(' AND ', $conditions), $params, $types];
 }
 
+/** Recupera servicios activos aplicando filtros y paginación opcional. */
 function fetchServices(array $filters = []): array
 {
     $db = dbConnection();
@@ -528,10 +561,12 @@ function fetchServices(array $filters = []): array
     }
 
     [$where, $params, $types] = serviceFilterConditions($filters);
-    $query = 'SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname
+    $query = 'SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname,
+                     u.estado AS worker_status, r.nombre AS worker_role
               FROM servicio s
               INNER JOIN categoria c ON c.id = s.categoria_id
               INNER JOIN usuario u ON u.id = s.trabajador_id
+              INNER JOIN rol r ON r.id = u.rol_id
               WHERE ' . $where . ' ORDER BY s.created_at DESC';
 
     if (isset($filters['per_page'])) {
@@ -561,6 +596,7 @@ function fetchServices(array $filters = []): array
     return [];
 }
 
+/** Cuenta servicios que cumplen los mismos filtros del catálogo. */
 function countServices(array $filters = []): ?int
 {
     $db = dbConnection();
@@ -573,6 +609,8 @@ function countServices(array $filters = []): ?int
         'SELECT COUNT(*) AS total
          FROM servicio s
          INNER JOIN categoria c ON c.id = s.categoria_id
+         INNER JOIN usuario u ON u.id = s.trabajador_id
+         INNER JOIN rol r ON r.id = u.rol_id
          WHERE ' . $where
     );
     if ($stmt === false) {
@@ -599,6 +637,7 @@ function countServices(array $filters = []): ?int
     return $row === null ? null : (int) $row['total'];
 }
 
+/** Recupera el servicio junto con el estado y rol del trabajador que lo publica. */
 function fetchServiceById(int $id): ?array
 {
     $db = dbConnection();
@@ -606,10 +645,11 @@ function fetchServiceById(int $id): ?array
         return null;
     }
 
-    $stmt = mysqli_prepare($db, "SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname, u.email AS worker_email, u.telefono AS worker_phone
+    $stmt = mysqli_prepare($db, "SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname, u.estado AS worker_status, r.nombre AS worker_role
         FROM servicio s
         INNER JOIN categoria c ON c.id = s.categoria_id
         INNER JOIN usuario u ON u.id = s.trabajador_id
+        INNER JOIN rol r ON r.id = u.rol_id
         WHERE s.id = ?
           AND c.nombre IN ('Plomería', 'Electricidad', 'Obra blanca', 'Aseo general')
         LIMIT 1");
@@ -622,6 +662,7 @@ function fetchServiceById(int $id): ?array
     return $service ?: null;
 }
 
+/** Lista reservas según el rol y aplica filtros administrativos cuando corresponda. */
 function fetchReservationsForUser(int $userId, string $role, array $filters = []): array
 {
     $db = dbConnection();
@@ -715,6 +756,7 @@ function fetchReservationsForUser(int $userId, string $role, array $filters = []
     return $rows;
 }
 
+/** Lista los servicios publicados por un trabajador específico. */
 function fetchUserServices(int $userId): array
 {
     $db = dbConnection();
@@ -735,6 +777,7 @@ function fetchUserServices(int $userId): array
     return $rows;
 }
 
+/** Recupera cuentas para administración con filtros por rol, estado, ciudad y texto. */
 function fetchUsersTable(array $filters = []): array
 {
     $db = dbConnection();
@@ -801,6 +844,7 @@ function fetchUsersTable(array $filters = []): array
     return $rows;
 }
 
+/** Recupera el inventario completo de servicios para el panel administrativo. */
 function fetchAdminServices(): array
 {
     $db = dbConnection();
@@ -830,6 +874,7 @@ function fetchAdminServices(): array
     return $rows;
 }
 
+/** Recupera reseñas con datos de reserva, servicio, cliente y trabajador. */
 function fetchAdminReviews(): array
 {
     $db = dbConnection();
@@ -864,6 +909,7 @@ function fetchAdminReviews(): array
     return $rows;
 }
 
+/** Recupera las acciones administrativas más recientes para auditoría. */
 function fetchAdminActions(int $limit = 50): array
 {
     $db = dbConnection();
@@ -901,6 +947,7 @@ function fetchAdminActions(int $limit = 50): array
     return $rows;
 }
 
+/** Registra una solicitud de soporte vinculada a la cuenta autenticada. */
 function createSupportRequest(array $request): bool
 {
     $db = dbConnection();
@@ -941,6 +988,7 @@ function createSupportRequest(array $request): bool
     return $created;
 }
 
+/** Lista solicitudes de soporte y aplica filtros administrativos permitidos. */
 function fetchSupportRequests(array $filters = []): array
 {
     $db = dbConnection();
@@ -1002,6 +1050,7 @@ function fetchSupportRequests(array $filters = []): array
     return $requests;
 }
 
+/** Cambia el estado de una solicitud solo a uno de los valores admitidos. */
 function updateSupportRequestStatus(int $requestId, string $status): bool
 {
     $db = dbConnection();
@@ -1022,6 +1071,7 @@ function updateSupportRequestStatus(int $requestId, string $status): bool
     return $updated;
 }
 
+/** Registra en auditoría una acción administrativa con sus detalles serializados. */
 function logAdminAction(int $adminId, string $action, string $entity, ?int $entityId, array $details = []): bool
 {
     $db = dbConnection();
@@ -1055,6 +1105,7 @@ function logAdminAction(int $adminId, string $action, string $entity, ?int $enti
     return $success;
 }
 
+/** Calcula el promedio de estrellas de las reseñas asociadas a un servicio. */
 function getAverageRating(int $serviceId): ?float
 {
     $db = dbConnection();
@@ -1088,6 +1139,7 @@ function getAverageRating(int $serviceId): ?float
     return ($row['rating'] ?? null) === null ? null : (float) $row['rating'];
 }
 
+/** Recupera los indicadores agregados que muestra el panel administrativo. */
 function fetchDashboardMetrics(): ?array
 {
     $db = dbConnection();
@@ -1098,7 +1150,12 @@ function fetchDashboardMetrics(): ?array
     $query = "SELECT
                   (SELECT COUNT(*) FROM usuario) AS users_total,
                   (SELECT COUNT(*) FROM servicio WHERE estado = 'activo') AS active_services,
-                  (SELECT COUNT(*) FROM servicio WHERE estado = 'activo' AND disponible = 1) AS available_services,
+                  (SELECT COUNT(*)
+                   FROM servicio s
+                   INNER JOIN usuario worker ON worker.id = s.trabajador_id
+                   INNER JOIN rol worker_role ON worker_role.id = worker.rol_id
+                   WHERE s.estado = 'activo' AND s.disponible = 1
+                     AND worker.estado = 'activo' AND worker_role.nombre = 'Trabajador') AS available_services,
                   (SELECT COUNT(*) FROM reserva) AS reservations_total,
                   (SELECT COUNT(*) FROM reserva WHERE estado = 'pendiente') AS reservations_pending,
                   (SELECT COUNT(*) FROM reserva WHERE estado = 'confirmada') AS reservations_confirmed,
@@ -1107,11 +1164,17 @@ function fetchDashboardMetrics(): ?array
                   (SELECT COUNT(*) FROM calificacion c
                    INNER JOIN reserva r ON r.id = c.reserva_id
                    INNER JOIN servicio s ON s.id = r.servicio_id
-                   WHERE s.estado = 'activo' AND s.disponible = 1) AS available_review_count,
+                   INNER JOIN usuario worker ON worker.id = s.trabajador_id
+                   INNER JOIN rol worker_role ON worker_role.id = worker.rol_id
+                   WHERE s.estado = 'activo' AND s.disponible = 1
+                     AND worker.estado = 'activo' AND worker_role.nombre = 'Trabajador') AS available_review_count,
                   (SELECT AVG(c.estrellas) FROM calificacion c
                    INNER JOIN reserva r ON r.id = c.reserva_id
                    INNER JOIN servicio s ON s.id = r.servicio_id
-                   WHERE s.estado = 'activo' AND s.disponible = 1) AS available_average_rating";
+                   INNER JOIN usuario worker ON worker.id = s.trabajador_id
+                   INNER JOIN rol worker_role ON worker_role.id = worker.rol_id
+                   WHERE s.estado = 'activo' AND s.disponible = 1
+                     AND worker.estado = 'activo' AND worker_role.nombre = 'Trabajador') AS available_average_rating";
     $result = mysqli_query($db, $query);
     if ($result === false) {
         error_log('OficioClick dashboard metrics query failed: ' . mysqli_error($db));
@@ -1141,6 +1204,7 @@ function fetchDashboardMetrics(): ?array
     ];
 }
 
+/** Obtiene los agregados de reservas, demanda y calificaciones para los gráficos. */
 function fetchAdminAnalyticsData(): ?array
 {
     $db = dbConnection();
@@ -1160,11 +1224,14 @@ function fetchAdminAnalyticsData(): ?array
             'sql' => "SELECT c.nombre AS category,
                              COUNT(DISTINCT r.id) AS reservation_count,
                              COUNT(DISTINCT CASE
-                                 WHEN s.estado = 'activo' AND s.disponible = 1 THEN s.id
+                                 WHEN s.estado = 'activo' AND s.disponible = 1
+                                      AND worker.id IS NOT NULL AND worker_role.id IS NOT NULL THEN s.id
                              END) AS available_service_count
                       FROM categoria c
                       LEFT JOIN servicio s ON s.categoria_id = c.id
                       LEFT JOIN reserva r ON r.servicio_id = s.id
+                      LEFT JOIN usuario worker ON worker.id = s.trabajador_id AND worker.estado = 'activo'
+                      LEFT JOIN rol worker_role ON worker_role.id = worker.rol_id AND worker_role.nombre = 'Trabajador'
                       GROUP BY c.id, c.nombre
                       ORDER BY c.nombre",
             'fields' => ['category' => 'string', 'reservation_count' => 'int', 'available_service_count' => 'int'],
@@ -1203,6 +1270,7 @@ function fetchAdminAnalyticsData(): ?array
     return $analytics;
 }
 
+/** Solicita al servicio interno de análisis un PNG y valida su respuesta. */
 function generateAdminAnalyticsChart(array $analytics): ?string
 {
     $analyticsUrl = getenv('ANALYTICS_URL') ?: 'http://127.0.0.1:8000/charts';
@@ -1251,6 +1319,7 @@ function generateAdminAnalyticsChart(array $analytics): ?string
     return $chart;
 }
 
+/** Prepara filas y encabezados para los conjuntos CSV habilitados al administrador. */
 function fetchAdminCsvData(string $dataset): ?array
 {
     $analyticsReports = [
@@ -1381,6 +1450,7 @@ function fetchAdminCsvData(string $dataset): ?array
     ];
 }
 
+/** Neutraliza prefijos que una hoja de cálculo podría interpretar como fórmulas. */
 function csvSafeCell($value): string
 {
     if ($value === null) {
@@ -1395,6 +1465,7 @@ function csvSafeCell($value): string
     return $value;
 }
 
+/** Transmite una descarga CSV con encabezados seguros y codificación UTF-8. */
 function sendCsvDownload(array $csvData): bool
 {
     $stream = fopen('php://temp/maxmemory:2097152', 'w+b');
@@ -1438,6 +1509,7 @@ function sendCsvDownload(array $csvData): bool
     return true;
 }
 
+/** Lista las reseñas públicas vinculadas a las reservas de un servicio. */
 function fetchReviewsForService(int $serviceId): array
 {
     $db = dbConnection();
@@ -1466,6 +1538,7 @@ function fetchReviewsForService(int $serviceId): array
     return $rows;
 }
 
+/** Presenta un valor monetario con separadores usados por la interfaz colombiana. */
 function formatMoney(float $amount): string
 {
     return '$' . number_format($amount, 0, ',', '.');

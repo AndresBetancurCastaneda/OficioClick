@@ -1,3 +1,4 @@
+/* Paleta compartida y reglas base de la interfaz. */
 :root {
   --navy: #1B365D;
   --blue: #2B6CB0;
@@ -116,6 +117,7 @@ img { max-width: 100%; }
 
 .page-shell { min-height: 70vh; }
 
+/* Portada y contenido destacado de la página de inicio. */
 .hero {
   padding: 5rem 0 3rem;
   background: radial-gradient(circle at top left, rgba(43,108,176,0.08), transparent 30%), rgba(255,255,255,0.5);
@@ -344,6 +346,7 @@ h1, h2, h3, h4 {
   color: rgba(30,41,59,0.8);
 }
 
+/* Ficha de servicio y controles de autenticación. */
 .detail-layout {
   display: grid;
   grid-template-columns: 1.5fr 0.9fr;
@@ -366,6 +369,7 @@ h1, h2, h3, h4 {
   color: var(--navy);
 }
 
+/* Formularios de acceso, registro y edición de cuenta. */
 .auth-section {
   padding: 4rem 0;
 }
@@ -420,6 +424,7 @@ input, select, textarea {
 
 .full-width { grid-column: 1 / -1; }
 
+/* Filtros, tablas y estados de reservas o solicitudes. */
 .filter-box {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -516,6 +521,7 @@ th {
 .service-edit summary { cursor: pointer; font-weight: 700; }
 .service-edit form { margin-top: 0.75rem; min-width: 250px; }
 
+/* Estructuras reutilizadas por paneles de cliente, trabajador y administración. */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
@@ -583,6 +589,7 @@ th {
 
 .site-footer h3, .site-footer p { color: white; }
 
+/* Ajustes de navegación y cuadrículas para pantallas pequeñas. */
 @media (max-width: 900px) {
   .support-layout { grid-template-columns: 1fr; }
   .hero-grid, .detail-layout, .dashboard-grid, .category-grid, .product-grid, .filter-box {
@@ -761,6 +768,7 @@ th {
 .dashboard-section { padding-top: 3rem; }
 .dashboard-shell { display: grid; gap: 22px; }
 .dashboard-shell > *, .dashboard-grid > * { min-width: 0; }
+/* Componentes de soporte, analítica y listas de reservas. */
 .support-layout { display: grid; grid-template-columns: minmax(260px,.75fr) minmax(0,1.25fr); gap: 22px; }
 .support-intro { align-self: start; }
 .support-contact { margin: 1.25rem 0; padding: 1rem; border-radius: 12px; background: #eef6ff; }
@@ -803,6 +811,7 @@ th {
 .status-finalizada { background: #e7f7ed; color: #13703d; }
 .status-cancelada { background: #ffebeb; color: #a91e1e; }
 
+/* Reglas específicas de la presentación renovada en tabletas y móviles. */
 @media (max-width: 1050px) {
   .hero-grid { grid-template-columns: minmax(0,1fr) minmax(320px,.88fr); gap: 34px; }
   .hero h1 { font-size: clamp(2.8rem,5vw,4rem); }

@@ -1,3 +1,4 @@
+<!-- El controlador limita servicios y reservas al trabajador autenticado. -->
 <section class="section">
     <div class="container dashboard-shell">
         <div class="section-header">

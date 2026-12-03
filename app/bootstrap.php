@@ -3,6 +3,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
 
+// Configura la cookie antes de iniciar la sesión para proteger su identificador.
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
@@ -20,6 +21,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Valida la sesión y registra el estado de la base para la solicitud actual.
 enforceSessionIdleTimeout(time());
 
 if (!ensureDatabase()) {

@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../app/config.php';
 require_once __DIR__ . '/../app/helpers.php';
 
+/** Solicita un dato textual durante la creación interactiva del primer administrador. */
 function promptValue(string $label): string
 {
     fwrite(STDOUT, $label . ': ');
@@ -11,6 +12,7 @@ function promptValue(string $label): string
     return trim($value === false ? '' : $value);
 }
 
+/** Lee la contraseña sin mostrarla en el terminal y restaura el eco al terminar. */
 function promptPassword(): string
 {
     if (!function_exists('stream_isatty') || !stream_isatty(STDIN)) {
@@ -35,6 +37,7 @@ function promptPassword(): string
     return trim($password === false ? '' : $password);
 }
 
+/** Informa un error de configuración y termina el proceso sin crear la cuenta. */
 function fail(string $message): never
 {
     fwrite(STDERR, $message . PHP_EOL);

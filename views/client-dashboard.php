@@ -1,4 +1,5 @@
 <?php
+// Los totales se derivan de las reservas que el controlador ya filtró por cliente.
 $pendingCount = 0;
 $completedCount = 0;
 $ratedCount = 0;

@@ -1,3 +1,4 @@
+<!-- Esta plantilla cambia de panel según $page; cada conjunto de datos llega desde una ruta protegida. -->
 <section class="section">
     <div class="container dashboard-shell">
         <div class="section-header">

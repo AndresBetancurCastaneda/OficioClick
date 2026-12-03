@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Crea un respaldo comprimido, validado y con permisos privados del volumen MySQL.
 set -euo pipefail
 
 backup_dir="${BACKUP_DIR:-$PWD/backups}"
@@ -15,6 +16,7 @@ if [[ -e "$backup_file" || -e "$temporary_file" ]]; then
 fi
 
 cleanup() {
+    # Elimina únicamente el archivo temporal de esta ejecución si el respaldo falla.
     rm -f -- "$temporary_file"
 }
 trap cleanup EXIT
