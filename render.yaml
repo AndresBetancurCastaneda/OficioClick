@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: oficioclick-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "80"
+      - key: APP_ENV
+        value: production
+      - key: APP_FORCE_SECURE_COOKIES
+        value: "true"
+      - key: APP_BASE_URL
+        sync: false
+      - key: ANALYTICS_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: oficioclick
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+
+  - type: web
+    name: oficioclick-analytics
+    runtime: docker
+    plan: free
+    rootDir: analytics
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MPLCONFIGDIR
+        value: /tmp/matplotlib
