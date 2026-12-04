@@ -10,7 +10,17 @@ function dbConnection(): ?mysqli
 
     mysqli_report(MYSQLI_REPORT_OFF);
     try {
-        $connection = @mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
+        if (filter_var(getenv('DB_SSL') ?: 'false', FILTER_VALIDATE_BOOLEAN)) {
+            // Bases en la nube (TiDB) exigen TLS y se verifica el certificado
+            $connection = mysqli_init();
+            mysqli_ssl_set($connection, null, null, '/etc/ssl/certs/ca-certificates.crt', null, null);
+            if (!@mysqli_real_connect($connection, DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT, null, MYSQLI_CLIENT_SSL)) {
+                $connection = null;
+                return null;
+            }
+        } else {
+            $connection = @mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
+        }
     } catch (Throwable $e) {
         $connection = null;
         return null;
