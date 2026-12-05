@@ -111,7 +111,7 @@ CREATE TABLE IF NOT EXISTS `calificacion` (
 CREATE TABLE IF NOT EXISTS `solicitud_soporte` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `usuario_id` INT UNSIGNED DEFAULT NULL,
-  `tipo` ENUM('Queja cliente','Queja trabajador','Incumplimiento de reserva','Pago','Otro') NOT NULL,
+  `tipo` ENUM('Queja cliente','Queja trabajador','Incumplimiento de reserva','Pago','Cambio de contraseña','Otro') NOT NULL,
   `nombre` VARCHAR(120) NOT NULL,
   `correo` VARCHAR(150) NOT NULL,
   `telefono` VARCHAR(40) DEFAULT NULL,

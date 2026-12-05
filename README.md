@@ -70,6 +70,8 @@ En una instalación nueva, `database/schema.sql` crea el esquema actual y los ca
 2. Ejecuta las migraciones en orden:
    - `database/migrations/20261113_add_data_quality_checks.sql`
    - `database/migrations/20261118_complete_requirement_gaps.sql`
+   - `database/migrations/20261130_add_support_tickets.sql`
+   - `database/migrations/20261205_add_password_change_support_type.sql`
 3. Verifica la estructura y la aplicación antes de continuar usando la base.
 
 En Docker, copia y aplica cada archivo:
@@ -79,6 +81,10 @@ docker compose cp database\migrations\20261113_add_data_quality_checks.sql db:/t
 docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261113_add_data_quality_checks.sql'
 docker compose cp database\migrations\20261118_complete_requirement_gaps.sql db:/tmp/20261118_complete_requirement_gaps.sql
 docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261118_complete_requirement_gaps.sql'
+docker compose cp database\migrations\20261130_add_support_tickets.sql db:/tmp/20261130_add_support_tickets.sql
+docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261130_add_support_tickets.sql'
+docker compose cp database\migrations\20261205_add_password_change_support_type.sql db:/tmp/20261205_add_password_change_support_type.sql
+docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261205_add_password_change_support_type.sql'
 ```
 
 Las migraciones son manuales y no se ejecutan al iniciar los contenedores. La segunda conserva referencias de calificaciones antiguas en `calificacion_legacy_refs` antes de retirar columnas redundantes. En XAMPP, selecciona la base en phpMyAdmin y ejecuta esos mismos archivos en el mismo orden.

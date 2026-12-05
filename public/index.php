@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     if ($action === 'submit-support') {
         requireRole(['Cliente', 'Trabajador']);
-        $allowedTypes = ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'];
+        $allowedTypes = ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Cambio de contraseña', 'Otro'];
         $tipo = trim((string) ($_POST['support_type'] ?? ''));
         $nombre = trim((string) ($_POST['support_name'] ?? ''));
         $correo = strtolower(trim((string) ($_POST['support_email'] ?? '')));
@@ -1030,6 +1030,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         redirect('admin-users');
     }
 
+    if ($action === 'change-user-password') {
+        requireRole(['Administrador']);
+        $userId = (int) ($_POST['user_id'] ?? 0);
+        $password = (string) ($_POST['password'] ?? '');
+        if ($userId <= 0 || !isValidAccountPassword($password)) {
+            flash('error', 'La contraseña debe tener al menos 8 caracteres, una letra y un número.');
+            redirect('admin-users');
+        }
+
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = mysqli_prepare($db, 'UPDATE usuario SET password_hash = ? WHERE id = ?');
+        if ($stmt === false) {
+            error_log('OficioClick admin password update preparation failed: ' . mysqli_error($db));
+            flash('error', 'No se pudo cambiar la contraseña. Inténtalo nuevamente.');
+            redirect('admin-users');
+        }
+
+        if (!mysqli_begin_transaction($db)) {
+            mysqli_stmt_close($stmt);
+            error_log('OficioClick admin password update transaction could not start: ' . mysqli_error($db));
+            flash('error', 'No se pudo cambiar la contraseña. Inténtalo nuevamente.');
+            redirect('admin-users');
+        }
+
+        mysqli_stmt_bind_param($stmt, 'si', $passwordHash, $userId);
+        $updated = mysqli_stmt_execute($stmt);
+        if (!$updated) {
+            error_log('OficioClick admin password update failed: ' . mysqli_stmt_error($stmt));
+        } elseif (mysqli_stmt_affected_rows($stmt) !== 1) {
+            $updated = false;
+        }
+        mysqli_stmt_close($stmt);
+
+        if ($updated && logAdminAction(
+            (int) $_SESSION['user']['id'],
+            'change_user_password',
+            'user',
+            $userId
+        )) {
+            $updated = mysqli_commit($db);
+            if (!$updated) {
+                error_log('OficioClick admin password update commit failed: ' . mysqli_error($db));
+                mysqli_rollback($db);
+            }
+        } else {
+            mysqli_rollback($db);
+            $updated = false;
+        }
+
+        if (!$updated) {
+            flash('error', 'No se pudo cambiar la contraseña. Verifica el usuario e inténtalo nuevamente.');
+            redirect('admin-users');
+        }
+
+        flash('success', 'Contraseña del usuario actualizada correctamente.');
+        redirect('admin-users');
+    }
+
     if ($action === 'admin-update-service') {
         requireRole(['Administrador']);
         $serviceId = (int) ($_POST['service_id'] ?? 0);
@@ -1472,7 +1530,7 @@ switch ($page) {
         $search = trim((string) ($_GET['search'] ?? ''));
         if (
             ($status !== '' && !in_array($status, ['nueva', 'en_revision', 'resuelta'], true))
-            || ($type !== '' && !in_array($type, ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'], true))
+            || ($type !== '' && !in_array($type, ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Cambio de contraseña', 'Otro'], true))
             || strlen($search) > 100
         ) {
             flash('error', 'Revisa los filtros de soporte e inténtalo nuevamente.');
