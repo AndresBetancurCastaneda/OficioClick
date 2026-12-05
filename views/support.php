@@ -10,6 +10,7 @@
                 <p><strong>WhatsApp o llamada:</strong> <a href="tel:+573135409526">313 540 9526</a></p>
             </div>
             <p class="muted-text">Solo clientes y trabajadores con sesión iniciada pueden enviar solicitudes. El contenido es privado y únicamente lo consulta el equipo administrador.</p>
+            <p class="muted-text"><strong>Nota:</strong> Si solicitas un cambio de contraseña, el equipo administrador te responderá por correo electrónico en un plazo máximo de 3 horas.</p>
         </div>
 
         <div class="panel-card">
@@ -25,6 +26,7 @@
                         <option value="Queja trabajador">Queja de un trabajador</option>
                         <option value="Incumplimiento de reserva">Incumplimiento de reserva</option>
                         <option value="Pago">Problema de pago</option>
+                        <option value="Cambio de contraseña">Cambio de contraseña</option>
                         <option value="Otro">Otro inconveniente</option>
                     </select>
                 </label>

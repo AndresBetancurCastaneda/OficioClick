@@ -201,7 +201,7 @@
                                     <td><?php echo e($user['estado']); ?></td>
                                     <td>
                                         <?php if ((int) $user['id'] === (int) $_SESSION['user']['id']): ?>
-                                            <span class="muted-text">Cuenta actual protegida</span>
+                                            <span class="muted-text">Rol y estado protegidos</span>
                                         <?php else: ?>
                                             <form method="post" action="index.php" class="inline-form compact-inline"<?php echo $formErrorDescription; ?>>
                                                 <input type="hidden" name="action" value="update-user">
@@ -221,6 +221,22 @@
                                                 <button class="btn btn-small btn-primary" type="submit">Guardar</button>
                                             </form>
                                         <?php endif; ?>
+                                        <form method="post" action="index.php" class="admin-password-form"<?php echo $formErrorDescription; ?>>
+                                            <input type="hidden" name="action" value="change-user-password">
+                                            <input type="hidden" name="user_id" value="<?php echo (int) $user['id']; ?>">
+                                            <?php echo csrfField(); ?>
+                                            <input
+                                                type="password"
+                                                name="password"
+                                                minlength="8"
+                                                autocomplete="new-password"
+                                                aria-label="Nueva contraseña para <?php echo e($user['nombre'] . ' ' . $user['apellido']); ?>"
+                                                placeholder="Nueva contraseña"
+                                                required
+                                            >
+                                            <small>Mínimo 8 caracteres, una letra y un número.</small>
+                                            <button class="btn btn-small btn-primary" type="submit">Cambiar contraseña</button>
+                                        </form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -449,7 +465,7 @@
                     Tipo
                     <select name="type">
                         <option value="">Todos</option>
-                        <?php foreach (['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'] as $typeOption): ?>
+                        <?php foreach (['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Cambio de contraseña', 'Otro'] as $typeOption): ?>
                             <option value="<?php echo e($typeOption); ?>" <?php echo $supportFilters['type'] === $typeOption ? 'selected' : ''; ?>><?php echo e($typeOption); ?></option>
                         <?php endforeach; ?>
                     </select>

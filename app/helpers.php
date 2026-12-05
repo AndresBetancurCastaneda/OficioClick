@@ -1009,7 +1009,7 @@ function fetchSupportRequests(array $filters = []): array
         $params[] = $filters['status'];
         $types .= 's';
     }
-    if (!empty($filters['type']) && in_array($filters['type'], ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Otro'], true)) {
+    if (!empty($filters['type']) && in_array($filters['type'], ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Cambio de contraseña', 'Otro'], true)) {
         $sql .= ' AND s.tipo = ?';
         $params[] = $filters['type'];
         $types .= 's';

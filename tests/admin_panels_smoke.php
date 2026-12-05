@@ -15,7 +15,15 @@ function renderAdminPanel(string $page): string
     $services = [];
     $reviews = [];
     $adminActions = [];
-    $users = [];
+    $users = $page === 'admin-users' ? [[
+        'id' => 2,
+        'nombre' => 'Ana',
+        'apellido' => 'Ejemplo',
+        'email' => 'ana@example.test',
+        'city_name' => 'Medellín',
+        'role_name' => 'Trabajador',
+        'estado' => 'activo',
+    ]] : [];
     $userFilters = ['role' => '', 'status' => '', 'city_id' => '', 'search' => ''];
     $reservations = [];
     $reservationFilters = [
@@ -53,6 +61,8 @@ checkPanel(!str_contains($dashboard, '<h2>Soporte y quejas</h2>'), 'Admin home m
 
 checkPanel(str_contains($users, '<h2>Gestión de usuarios</h2>'), 'User panel must show user management.');
 checkPanel(str_contains($users, 'Filtrar usuarios'), 'User panel must include its filters.');
+checkPanel(str_contains($users, 'name="action" value="change-user-password"'), 'User panel must include an admin password-change form for each user.');
+checkPanel(str_contains($users, 'Cambiar contraseña'), 'User panel must provide a password-change action.');
 checkPanel(!str_contains($users, '<h2>Reservas y reportes</h2>'), 'User panel must not include reservations.');
 checkPanel(!str_contains($users, '<h2>Soporte y quejas</h2>'), 'User panel must not include support requests.');
 
@@ -65,5 +75,13 @@ checkPanel(str_contains($support, '<h2>Soporte y quejas</h2>'), 'Support panel m
 checkPanel(str_contains($support, 'Filtrar solicitudes'), 'Support panel must include its filters.');
 checkPanel(!str_contains($support, '<h2>Gestión de usuarios</h2>'), 'Support panel must not include users.');
 checkPanel(!str_contains($support, '<h2>Reservas y reportes</h2>'), 'Support panel must not include reservations.');
+
+$_SESSION['user']['email'] = 'admin@example.test';
+$formErrorDescription = '';
+ob_start();
+include __DIR__ . '/../views/support.php';
+$supportForm = (string) ob_get_clean();
+checkPanel(str_contains($supportForm, '<option value="Cambio de contraseña">Cambio de contraseña</option>'), 'Support form must offer password changes.');
+checkPanel(str_contains($supportForm, 'plazo máximo de 3 horas'), 'Support page must explain the password-request response time.');
 
 fwrite(STDOUT, "Admin panel smoke checks passed.\n");

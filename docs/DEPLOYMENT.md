@@ -46,6 +46,10 @@ La aplicación se publica en HTTP dentro de Docker, enlazada por defecto a `127.
    docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261113.sql'
    docker compose cp database/migrations/20261118_complete_requirement_gaps.sql db:/tmp/20261118.sql
    docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261118.sql'
+   docker compose cp database/migrations/20261130_add_support_tickets.sql db:/tmp/20261130.sql
+   docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261130.sql'
+   docker compose cp database/migrations/20261205_add_password_change_support_type.sql db:/tmp/20261205.sql
+   docker compose exec -T db sh -lc 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /tmp/20261205.sql'
    ```
 
    Para una instalación nueva, `schema.sql` contiene el esquema actual y no requiere volver a aplicar esas migraciones. Verifica la estructura resultante antes de habilitar tráfico.
