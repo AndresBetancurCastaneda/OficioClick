@@ -12,7 +12,7 @@ OficioClick es una aplicación web para publicar, buscar, reservar y calificar s
 - Panel administrativo con indicadores y gráficos agregados de reservas, demanda por categoría y calificaciones.
 - Diseño adaptable a móviles.
 
-La recuperación de contraseña no está disponible en esta versión.
+Los usuarios pueden solicitar un cambio de contraseña desde Soporte y quejas; el administrador puede realizarlo desde Gestión de usuarios.
 
 ## Tecnologías y requisitos
 

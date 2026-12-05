@@ -22,9 +22,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $action = $_POST['action'];
 
     if ($action === 'submit-support') {
-        requireRole(['Cliente', 'Trabajador']);
         $allowedTypes = ['Queja cliente', 'Queja trabajador', 'Incumplimiento de reserva', 'Pago', 'Cambio de contraseña', 'Otro'];
         $tipo = trim((string) ($_POST['support_type'] ?? ''));
+        if (isLoggedIn()) {
+            requireRole(['Cliente', 'Trabajador']);
+        } elseif ($tipo !== 'Cambio de contraseña') {
+            flash('error', 'Inicia sesión para enviar este tipo de solicitud.');
+            redirect('login');
+        }
+
         $nombre = trim((string) ($_POST['support_name'] ?? ''));
         $correo = strtolower(trim((string) ($_POST['support_email'] ?? '')));
         $telefono = trim((string) ($_POST['support_phone'] ?? ''));
@@ -43,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
 
         $created = createSupportRequest([
-            'usuario_id' => (int) $_SESSION['user']['id'],
+            'usuario_id' => isLoggedIn() ? (int) $_SESSION['user']['id'] : null,
             'tipo' => $tipo,
             'nombre' => $nombre,
             'correo' => $correo,
@@ -1347,7 +1353,6 @@ switch ($page) {
         $viewData['metrics'] = fetchDashboardMetrics();
         break;
     case 'support':
-        requireRole(['Cliente', 'Trabajador']);
         $view = 'support';
         break;
     case 'register':

@@ -23,7 +23,7 @@
                 </div>
             </form>
 
-            <p class="inline-note">¿Olvidó su contraseña? La recuperación no está disponible en esta versión.</p>
+            <p class="inline-note">¿Olvidaste tu contraseña? <a href="index.php?page=support#support-request">Solicita un cambio desde Soporte y quejas</a></p>
             <p class="inline-note">¿No tienes cuenta? <a href="index.php?page=register">Regístrate aquí</a></p>
         </div>
     </div>
