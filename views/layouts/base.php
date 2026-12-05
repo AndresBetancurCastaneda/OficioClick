@@ -83,7 +83,9 @@
             <div>
                 <h2>Explora</h2>
                 <a href="index.php?page=catalog">Buscar servicios</a>
-                <a href="index.php?page=register">Crear una cuenta</a>
+                <?php if (!isLoggedIn()): ?>
+                    <a href="index.php?page=register">Crear una cuenta</a>
+                <?php endif; ?>
                 <?php if (isLoggedIn() && in_array($_SESSION['user']['role'], ['Cliente', 'Trabajador'], true)): ?>
                     <a href="index.php?page=support">Soporte y quejas</a>
                 <?php endif; ?>

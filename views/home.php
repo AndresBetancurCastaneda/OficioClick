@@ -31,9 +31,11 @@
                 </label>
                 <button class="btn btn-primary" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Buscar</button>
             </form>
-            <div class="hero-actions">
-                <a class="btn btn-secondary" href="index.php?page=register">Crear cuenta</a>
-            </div>
+            <?php if (!isLoggedIn()): ?>
+                <div class="hero-actions">
+                    <a class="btn btn-secondary" href="index.php?page=register">Crear cuenta</a>
+                </div>
+            <?php endif; ?>
             <ul class="hero-benefits">
                 <li><span aria-hidden="true">✓</span> Cuatro categorías de oficios</li>
                 <li><span aria-hidden="true">✓</span> Calificaciones de clientes</li>
