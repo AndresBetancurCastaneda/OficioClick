@@ -82,6 +82,20 @@ ob_start();
 include __DIR__ . '/../views/support.php';
 $supportForm = (string) ob_get_clean();
 checkPanel(str_contains($supportForm, '<option value="Cambio de contraseña">Cambio de contraseña</option>'), 'Support form must offer password changes.');
-checkPanel(str_contains($supportForm, 'plazo máximo de 3 horas'), 'Support page must explain the password-request response time.');
+checkPanel(str_contains($supportForm, 'máximo de 3 horas'), 'Support page must explain the password-request response time.');
+
+$sessionUser = $_SESSION['user'];
+unset($_SESSION['user']);
+ob_start();
+include __DIR__ . '/../views/support.php';
+$anonymousSupportForm = (string) ob_get_clean();
+checkPanel(str_contains($anonymousSupportForm, '<option value="Cambio de contraseña">Cambio de contraseña</option>'), 'Anonymous support form must offer password-change requests.');
+checkPanel(!str_contains($anonymousSupportForm, '<option value="Queja cliente">'), 'Anonymous support form must not offer other complaint types.');
+
+ob_start();
+include __DIR__ . '/../views/login.php';
+$login = (string) ob_get_clean();
+checkPanel(str_contains($login, 'index.php?page=support#support-request'), 'Forgot-password message must link to the support request form.');
+$_SESSION['user'] = $sessionUser;
 
 fwrite(STDOUT, "Admin panel smoke checks passed.\n");
