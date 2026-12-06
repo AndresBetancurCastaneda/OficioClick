@@ -15,13 +15,6 @@
             </div>
         </div>
 
-        <nav class="inline-form" aria-label="Paneles de administración">
-            <a class="btn btn-secondary" href="index.php?page=admin-dashboard">Resumen y servicios</a>
-            <a class="btn btn-secondary" href="index.php?page=admin-users">Usuarios</a>
-            <a class="btn btn-secondary" href="index.php?page=admin-reservations">Reservas</a>
-            <a class="btn btn-secondary" href="index.php?page=admin-support">Soporte y quejas</a>
-        </nav>
-
         <?php if ($page === 'admin-dashboard'): ?>
         <div class="panel-card">
             <h2>Resumen de datos</h2>
@@ -104,11 +97,11 @@
                 </label>
                 <label>
                     Teléfono
-                    <input type="tel" name="telefono" required>
+                    <input type="tel" name="telefono" inputmode="numeric" pattern="[0-9]+" data-numeric-only required>
                 </label>
                 <label>
                     Documento de identidad
-                    <input type="text" name="documento_identidad" required>
+                    <input type="text" name="documento_identidad" inputmode="numeric" pattern="[0-9]+" data-numeric-only required>
                 </label>
                 <label>
                     Dirección

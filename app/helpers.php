@@ -645,7 +645,7 @@ function fetchServiceById(int $id): ?array
         return null;
     }
 
-    $stmt = mysqli_prepare($db, "SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname, u.estado AS worker_status, r.nombre AS worker_role
+    $stmt = mysqli_prepare($db, "SELECT s.*, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname, u.telefono AS worker_phone, u.estado AS worker_status, r.nombre AS worker_role
         FROM servicio s
         INNER JOIN categoria c ON c.id = s.categoria_id
         INNER JOIN usuario u ON u.id = s.trabajador_id
@@ -671,7 +671,8 @@ function fetchReservationsForUser(int $userId, string $role, array $filters = []
     }
 
     if ($role === 'Cliente') {
-        $sql = 'SELECT r.*, cal.id AS calificacion_id, s.titulo, s.precio, c.nombre AS category_name, u.nombre AS worker_name, u.apellido AS worker_lastname
+        $sql = 'SELECT r.*, cal.id AS calificacion_id, s.titulo, s.precio, c.nombre AS category_name,
+                       u.nombre AS worker_name, u.apellido AS worker_lastname, u.telefono AS worker_phone
                 FROM reserva r
                 INNER JOIN servicio s ON s.id = r.servicio_id
                 INNER JOIN categoria c ON c.id = s.categoria_id
@@ -682,7 +683,8 @@ function fetchReservationsForUser(int $userId, string $role, array $filters = []
         mysqli_stmt_bind_param($stmt, 'i', $userId);
         mysqli_stmt_execute($stmt);
     } elseif ($role === 'Trabajador') {
-        $sql = 'SELECT r.*, s.titulo, s.precio, c.nombre AS category_name, u.nombre AS client_name, u.apellido AS client_lastname
+        $sql = 'SELECT r.*, s.titulo, s.precio, c.nombre AS category_name,
+                       u.nombre AS client_name, u.apellido AS client_lastname, u.telefono AS client_phone
                 FROM reserva r
                 INNER JOIN servicio s ON s.id = r.servicio_id
                 INNER JOIN categoria c ON c.id = s.categoria_id

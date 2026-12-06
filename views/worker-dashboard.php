@@ -125,7 +125,7 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Cliente</th>
+                                <th>Cliente y teléfono</th>
                                 <th>Servicio</th>
                                 <th>Fecha</th>
                                 <th>Dirección</th>
@@ -136,7 +136,16 @@
                         <tbody>
                             <?php foreach ($reservations as $reservation): ?>
                                 <tr>
-                                    <td><?php echo e($reservation['client_name'] . ' ' . $reservation['client_lastname']); ?></td>
+                                    <td>
+                                        <?php echo e($reservation['client_name'] . ' ' . $reservation['client_lastname']); ?>
+                                        <?php if (in_array($reservation['estado'], ['pendiente', 'confirmada'], true) && !empty($reservation['client_phone'])): ?>
+                                            <br><a href="tel:<?php echo e($reservation['client_phone']); ?>"><?php echo e($reservation['client_phone']); ?></a>
+                                        <?php elseif (in_array($reservation['estado'], ['pendiente', 'confirmada'], true)): ?>
+                                            <br><span class="muted-text">Sin teléfono registrado</span>
+                                        <?php else: ?>
+                                            <br><span class="muted-text">No requerido</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td><?php echo e($reservation['titulo']); ?></td>
                                     <td><?php echo e($reservation['fecha']); ?> - <?php echo e($reservation['hora']); ?></td>
                                     <td><?php echo e($reservation['direccion_atencion'] ?? 'No registrada'); ?></td>

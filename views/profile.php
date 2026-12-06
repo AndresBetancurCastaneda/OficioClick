@@ -27,11 +27,11 @@
                 </label>
                 <label>
                     Teléfono
-                    <input type="tel" name="telefono" value="<?php echo e((string) ($profile['telefono'] ?? '')); ?>" required>
+                    <input type="tel" name="telefono" inputmode="numeric" pattern="[0-9]+" data-numeric-only value="<?php echo e((string) ($profile['telefono'] ?? '')); ?>" required>
                 </label>
                 <label>
                     Documento de identidad
-                    <input type="text" name="documento_identidad" value="<?php echo e((string) ($profile['documento_identidad'] ?? '')); ?>" required>
+                    <input type="text" name="documento_identidad" inputmode="numeric" pattern="[0-9]+" data-numeric-only value="<?php echo e((string) ($profile['documento_identidad'] ?? '')); ?>" required>
                 </label>
                 <label>
                     Dirección

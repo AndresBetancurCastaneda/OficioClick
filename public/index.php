@@ -110,12 +110,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || $apellido === ''
             || $email === ''
             || $telefono === ''
+            || !ctype_digit($telefono)
             || $documento === ''
+            || !ctype_digit($documento)
             || $direccion === ''
             || $password === ''
             || $cityId <= 0
         ) {
-            flash('error', 'Completa los campos obligatorios para continuar.');
+            flash('error', 'Completa los campos obligatorios. El teléfono y el documento solo deben contener números.');
             redirect('register');
         }
 
@@ -243,13 +245,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || $apellido === ''
             || !filter_var($email, FILTER_VALIDATE_EMAIL)
             || $telefono === ''
+            || !ctype_digit($telefono)
             || $documento === ''
+            || !ctype_digit($documento)
             || $direccion === ''
             || $cityId <= 0
             || !isValidAccountPassword($password)
             || !in_array($role, ['Cliente', 'Trabajador'], true)
         ) {
-            flash('error', 'Revisa los datos del usuario y la contraseña antes de continuar.');
+            flash('error', 'Revisa los datos: el teléfono y el documento solo deben contener números, y la contraseña debe cumplir los requisitos.');
             redirect('admin-users');
         }
 
@@ -381,11 +385,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             || $apellido === ''
             || !filter_var($email, FILTER_VALIDATE_EMAIL)
             || $telefono === ''
+            || !ctype_digit($telefono)
             || $documento === ''
+            || !ctype_digit($documento)
             || $direccion === ''
             || $cityId <= 0
         ) {
-            flash('error', 'Completa los campos obligatorios con datos válidos.');
+            flash('error', 'Completa los campos obligatorios con datos válidos. El teléfono y el documento solo deben contener números.');
             redirect('profile');
         }
 
@@ -1419,6 +1425,14 @@ switch ($page) {
         }
         $view = 'service-detail';
         $viewData['service'] = $service;
+        if (isLoggedIn() && $_SESSION['user']['role'] === 'Cliente') {
+            $bookingProfile = fetchUserProfile((int) $_SESSION['user']['id']);
+            if ($bookingProfile === null) {
+                flash('error', 'No se pudo cargar tu teléfono de contacto. Inténtalo nuevamente.');
+                redirect('home');
+            }
+            $viewData['bookingPhone'] = (string) ($bookingProfile['telefono'] ?? '');
+        }
         $viewData['reviews'] = fetchReviewsForService($serviceId);
         $viewData['rating'] = getAverageRating($serviceId);
         break;

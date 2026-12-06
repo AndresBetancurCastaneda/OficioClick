@@ -10,6 +10,14 @@
                 <span><?php echo $serviceRating === null ? 'Sin calificaciones' : '✦ ' . number_format($serviceRating, 1) . ' / 5'; ?></span>
             </div>
             <p><?php echo e($service['descripcion']); ?></p>
+            <p class="contact-phone">
+                Contacto del trabajador:
+                <?php if (!empty($service['worker_phone'])): ?>
+                    <a href="tel:<?php echo e($service['worker_phone']); ?>"><?php echo e($service['worker_phone']); ?></a>
+                <?php else: ?>
+                    <span>No registrado</span>
+                <?php endif; ?>
+            </p>
             <div class="detail-price"><?php echo formatMoney((float) $service['precio']); ?> por hora</div>
         </article>
 
@@ -33,6 +41,11 @@
                         Dirección de atención
                         <input type="text" name="service_address" maxlength="255" autocomplete="street-address" required>
                     </label>
+                    <label>
+                        Tu teléfono de contacto
+                        <input type="tel" value="<?php echo e($bookingPhone); ?>" readonly>
+                    </label>
+                    <small class="form-help">El trabajador podrá llamarte para coordinar un cambio de hora, si hace falta.</small>
                     <button class="btn btn-primary btn-block" type="submit">Solicitar reserva</button>
                 </form>
             </aside>

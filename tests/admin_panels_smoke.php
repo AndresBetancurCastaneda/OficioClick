@@ -55,6 +55,7 @@ $reservations = renderAdminPanel('admin-reservations');
 $support = renderAdminPanel('admin-support');
 
 checkPanel(str_contains($dashboard, '<h2>Resumen de datos</h2>'), 'Admin home must show its summary.');
+checkPanel(!str_contains($dashboard, 'Paneles de administración'), 'Admin panel links must remain only in the top navigation.');
 checkPanel(!str_contains($dashboard, '<h2>Gestión de usuarios</h2>'), 'Admin home must not include user management.');
 checkPanel(!str_contains($dashboard, '<h2>Reservas y reportes</h2>'), 'Admin home must not include reservation management.');
 checkPanel(!str_contains($dashboard, '<h2>Soporte y quejas</h2>'), 'Admin home must not include support requests.');

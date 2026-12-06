@@ -47,6 +47,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   const forms = document.querySelectorAll('form');
+  document.querySelectorAll('[data-numeric-only]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/[^0-9]/g, '');
+    });
+  });
+
   // Respeta las confirmaciones opcionales y evita envíos repetidos mientras procesa.
   forms.forEach(function (form) {
     form.addEventListener('submit', function (event) {

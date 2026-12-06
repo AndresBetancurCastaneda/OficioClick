@@ -48,6 +48,9 @@ foreach ($reservations as $reservation) {
                             <div class="reservation-main">
                                 <h3><?php echo e($reservation['titulo']); ?></h3>
                                 <p>Con <?php echo e($reservation['worker_name'] . ' ' . $reservation['worker_lastname']); ?> · <?php echo e($reservation['category_name']); ?></p>
+                                <?php if (in_array($reservation['estado'], ['pendiente', 'confirmada'], true) && !empty($reservation['worker_phone'])): ?>
+                                    <p>Contacto del trabajador: <a href="tel:<?php echo e($reservation['worker_phone']); ?>"><?php echo e($reservation['worker_phone']); ?></a></p>
+                                <?php endif; ?>
                             </div>
                             <div class="reservation-schedule">
                                 <span><span aria-hidden="true">▦</span><?php echo e($reservation['fecha']); ?> · <?php echo e(substr($reservation['hora'], 0, 5)); ?></span>

@@ -24,11 +24,11 @@
                 </label>
                 <label>
                     Teléfono
-                    <input type="tel" name="telefono" required>
+                    <input type="tel" name="telefono" inputmode="numeric" pattern="[0-9]+" data-numeric-only required>
                 </label>
                 <label>
                     Documento de identidad
-                    <input type="text" name="documento_identidad" required>
+                    <input type="text" name="documento_identidad" inputmode="numeric" pattern="[0-9]+" data-numeric-only required>
                 </label>
                 <label>
                     Dirección
