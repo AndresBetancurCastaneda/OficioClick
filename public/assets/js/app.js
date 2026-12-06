@@ -48,8 +48,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const forms = document.querySelectorAll('form');
   document.querySelectorAll('[data-numeric-only]').forEach(function (input) {
+    input.addEventListener('invalid', function () {
+      if (input.value !== '' && !/^[0-9]+$/.test(input.value)) {
+        input.setCustomValidity('Solo se permiten números.');
+      }
+    });
+
     input.addEventListener('input', function () {
       input.value = input.value.replace(/[^0-9]/g, '');
+      input.setCustomValidity('');
     });
   });
 

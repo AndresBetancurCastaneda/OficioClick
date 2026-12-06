@@ -98,6 +98,6 @@
         <div class="container footer-bottom">© <?php echo date('Y'); ?> OficioClick. Servicios confiables para tu hogar.</div>
     </footer>
 
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=<?php echo (int) filemtime(APP_ROOT . '/public/assets/js/app.js'); ?>"></script>
 </body>
 </html>
